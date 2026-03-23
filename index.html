@@ -13,31 +13,36 @@
 ═══════════════════════════ */
 :root {
   /* ─ ブランドカラー中心のピンク系パレット ─ */
-  --brand:       #EF857D;   /* メインブランドカラー */
-  --brand-deep:  #D4655C;   /* ダーク（ホバー・強調） */
-  --brand-light: #F5A39C;   /* ライト */
-  --brand-pale:  #FDF0EF;   /* 極薄ピンク（背景） */
-  --brand-pale2: #FAE3E1;   /* 薄ピンク（アクセント背景） */
-  --rose-mid:    #E8736A;   /* 中間 */
+  --brand:       #EF857D;
+  --brand-deep:  #D4655C;
+  --brand-light: #F5A39C;
+  --brand-pale:  #FDF0EF;
+  --brand-pale2: #FAE3E1;
+  --rose-mid:    #E8736A;
 
-  /* ─ ニュートラル（ウォームトーン） ─ */
-  --bg:          #FDF8F7;   /* ページ背景 */
-  --surface:     #FFFBFB;   /* カード背景 */
-  --surface2:    #F9F0EF;   /* セカンダリ背景 */
-  --border:      #EDD5D3;   /* ボーダー */
-  --border2:     #F5E5E4;   /* 薄ボーダー */
-  --ink:         #2A1F1E;   /* 最暗テキスト */
-  --ink2:        #4E3836;   /* 本文テキスト */
-  --ink3:        #9A7A78;   /* サブテキスト */
+  /* ─ ダーク系（黒→ブランドの濃いピンク系に統一） ─ */
+  --dark1:       #5A2420;   /* 最暗：ヘッダー・左パネル */
+  --dark2:       #7A3530;   /* 中暗：購入ヒーロー・CTA */
+  --dark3:       #9A4840;   /* やや暗：アクセント帯 */
+
+  /* ─ ニュートラル ─ */
+  --bg:          #FDF8F7;
+  --surface:     #FFFBFB;
+  --surface2:    #F9F0EF;
+  --border:      #EDD5D3;
+  --border2:     #F5E5E4;
+  --ink:         #3A1F1D;   /* テキスト最暗 */
+  --ink2:        #5C3533;
+  --ink3:        #9A7A78;
 
   /* ─ アクセント ─ */
-  --amber:       #D4855A;   /* ウォームオレンジ（Q&Aマーク） */
+  --amber:       #D4855A;
   --amber-pale:  #FDF1EB;
 
   --r:   16px;
   --r2:  12px;
-  --shadow:  0 2px 16px rgba(239,133,125,.10);
-  --shadow2: 0 6px 32px rgba(239,133,125,.18);
+  --shadow:  0 2px 16px rgba(239,133,125,.12);
+  --shadow2: 0 6px 32px rgba(239,133,125,.22);
 }
 
 *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
@@ -47,7 +52,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 
 /* ══ LOADING SCREEN ══ */
 #loadingScreen{
-  position:fixed;inset:0;background:var(--brand);
+  position:fixed;inset:0;
+  background:linear-gradient(160deg, var(--dark1), var(--brand));
   display:flex;flex-direction:column;align-items:center;justify-content:center;
   z-index:999;transition:opacity .4s;
 }
@@ -89,8 +95,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .hdr{
   display:flex;align-items:center;gap:12px;
   padding:0 28px;height:60px;flex-shrink:0;
-  background:var(--ink);
+  background:linear-gradient(135deg, var(--dark1), var(--dark2));
   position:relative;z-index:10;
+  box-shadow:0 2px 16px rgba(90,36,32,.25);
 }
 .hdr-logo{font-family:'Shippori Mincho',serif;font-size:22px;color:#FFFBFB;letter-spacing:.12em}
 .hdr-divider{width:1px;height:18px;background:rgba(255,255,255,.2)}
@@ -124,29 +131,153 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 ══════════════════════ */
 .home-wrap{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 60px)}
 
-/* left */
+/* ── GARAPON LEFT PANEL ── */
 .home-left{
-  background:var(--ink);padding:52px 44px;
-  display:flex;flex-direction:column;justify-content:center;
-  position:relative;overflow:hidden;
+  background:linear-gradient(160deg, var(--dark1) 0%, var(--dark2) 60%, var(--brand-deep) 100%);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:40px 32px;
+  gap:0;
 }
-.home-left::after{
-  content:'';position:absolute;
-  width:320px;height:320px;border-radius:50%;
-  background:radial-gradient(circle,rgba(239,133,125,.22),transparent 70%);
-  right:-80px;top:-60px;pointer-events:none;
+.home-left::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 70% 55% at 50% 20%, rgba(255,255,255,.10), transparent),
+    radial-gradient(ellipse 60% 40% at 80% 80%, rgba(239,133,125,.20), transparent),
+    radial-gradient(ellipse 50% 60% at 10% 60%, rgba(255,200,190,.08), transparent);
+  pointer-events:none;
 }
-.home-eyebrow{font-size:10px;font-weight:700;letter-spacing:.26em;color:var(--brand-light);text-transform:uppercase;margin-bottom:22px}
-.home-title{font-family:'Shippori Mincho',serif;font-size:42px;line-height:1.25;color:#FFFBFB;margin-bottom:18px}
-.home-title em{font-style:normal;color:var(--brand-light)}
-.home-desc{font-size:13px;font-weight:300;color:rgba(255,255,255,.55);line-height:1.9;margin-bottom:40px;letter-spacing:.03em}
-.home-pills{display:flex;flex-wrap:wrap;gap:8px}
-.pill{
-  font-size:11px;font-weight:500;padding:5px 13px;border-radius:20px;
-  letter-spacing:.04em;border:1px solid;white-space:nowrap;
-  background:rgba(239,133,125,.15);border-color:rgba(239,133,125,.35);color:var(--brand-light);
+
+/* ガラポンタイトル */
+.gp-title{
+  font-family:'Shippori Mincho',serif;font-size:22px;color:#FFFBFB;
+  letter-spacing:.1em;margin-bottom:6px;position:relative;z-index:1;text-align:center;
 }
-.pill:empty{display:none}
+.gp-sub{
+  font-size:12px;font-weight:300;color:rgba(255,255,255,.5);
+  letter-spacing:.1em;margin-bottom:32px;position:relative;z-index:1;text-align:center;
+}
+
+/* ガラポン本体 */
+.gp-machine{
+  position:relative;z-index:1;width:200px;height:200px;
+  cursor:pointer;margin-bottom:28px;
+  filter:drop-shadow(0 12px 40px rgba(239,133,125,.35));
+  transition:transform .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.gp-machine:hover{transform:scale(1.04)}
+.gp-machine:active{transform:scale(0.97)}
+
+/* SVGアニメーション */
+.gp-ball{transform-origin:center;transition:none}
+.gp-machine.spinning .gp-ball{
+  animation:gpSpin .12s linear infinite;
+}
+@keyframes gpSpin{
+  0%  {transform:rotate(0deg) scale(1)}
+  25% {transform:rotate(90deg) scale(1.08)}
+  50% {transform:rotate(180deg) scale(1)}
+  75% {transform:rotate(270deg) scale(1.08)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+@keyframes gpShake{
+  0%,100%{transform:translateX(0) rotate(0deg)}
+  15%{transform:translateX(-8px) rotate(-4deg)}
+  30%{transform:translateX(8px) rotate(4deg)}
+  45%{transform:translateX(-6px) rotate(-3deg)}
+  60%{transform:translateX(6px) rotate(3deg)}
+  75%{transform:translateX(-3px) rotate(-1deg)}
+  90%{transform:translateX(3px) rotate(1deg)}
+}
+.gp-machine.shaking{animation:gpShake .5s ease}
+
+/* タップ誘導 */
+.gp-tap-hint{
+  font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.14em;
+  margin-top:-16px;margin-bottom:24px;position:relative;z-index:1;
+  animation:gpPulse 2s ease-in-out infinite;
+}
+@keyframes gpPulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+/* 抽選ボタン */
+.gp-btn{
+  background:linear-gradient(135deg,var(--brand),var(--brand-light));
+  color:#fff;border:none;border-radius:50px;
+  padding:16px 40px;font-size:15px;font-weight:700;
+  font-family:'Noto Sans JP',sans-serif;letter-spacing:.06em;
+  cursor:pointer;position:relative;z-index:1;
+  box-shadow:0 6px 24px rgba(239,133,125,.4);
+  transition:all .2s;-webkit-tap-highlight-color:transparent;
+}
+.gp-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(239,133,125,.5)}
+.gp-btn:active{transform:translateY(0)}
+.gp-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* 結果オーバーレイ */
+.gp-result{
+  position:absolute;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px;text-align:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+}
+.gp-result.show{opacity:1;pointer-events:all}
+
+.gp-result-bg{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg, rgba(90,36,32,.95), rgba(212,101,92,.90));
+  backdrop-filter:blur(6px);
+}
+.gp-result-inner{position:relative;z-index:1;width:100%}
+
+.gp-grade-badge{
+  font-family:'Shippori Mincho',serif;
+  font-size:56px;line-height:1;
+  margin-bottom:8px;
+  animation:gpBounce .6s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes gpBounce{
+  0%{transform:scale(0) rotate(-10deg);opacity:0}
+  60%{transform:scale(1.2) rotate(3deg)}
+  80%{transform:scale(.95)}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+.gp-grade-label{
+  font-family:'Shippori Mincho',serif;font-size:28px;
+  font-weight:700;margin-bottom:12px;
+}
+.gp-prize-name{
+  font-size:14px;font-weight:500;color:rgba(255,255,255,.85);
+  line-height:1.6;margin-bottom:8px;
+  background:rgba(255,255,255,.08);border-radius:10px;
+  padding:12px 16px;
+}
+.gp-result-msg{
+  font-size:12px;color:rgba(255,255,255,.5);
+  line-height:1.7;margin-bottom:24px;
+}
+.gp-retry-btn{
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.2);border-radius:24px;
+  padding:10px 28px;font-size:12px;font-weight:500;
+  cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  transition:all .2s;
+}
+.gp-retry-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* 紙吹雪 */
+.gp-confetti{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:5;overflow:hidden;
+}
+.confetti-piece{
+  position:absolute;top:-10px;width:8px;height:10px;
+  border-radius:2px;opacity:0;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-10px) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
 
 /* right */
 .home-right{padding:48px 44px 48px 40px;display:flex;flex-direction:column;gap:16px}
@@ -194,7 +325,8 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .detail-layout{display:grid;grid-template-columns:1fr 320px;min-height:calc(100vh - 60px);gap:0}
 .detail-main{padding:44px 44px 60px;overflow-y:auto}
 .detail-sidebar{
-  background:var(--surface2);border-left:1px solid var(--border);
+  background:linear-gradient(180deg, var(--brand-pale) 0%, var(--brand-pale2) 100%);
+  border-left:1px solid var(--border);
   padding:32px 28px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;
 }
 
@@ -280,9 +412,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .sb-label{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase;margin-bottom:10px}
 .product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
 .product-visual{
-  background:linear-gradient(145deg,var(--brand-pale2),var(--brand-pale));
+  background:linear-gradient(145deg, var(--brand-pale2), var(--brand-pale));
   border-radius:10px;height:120px;
   display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:14px;
+  border:1px solid var(--border);
 }
 .product-name{font-family:'Shippori Mincho',serif;font-size:17px;color:var(--ink);margin-bottom:4px}
 .product-price{font-size:22px;font-weight:700;color:var(--ink);letter-spacing:.01em}
@@ -339,7 +472,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .feat-txt{font-size:12px;font-weight:300;color:var(--ink2);line-height:1.85}
 
 .spec-table{width:100%;border-collapse:collapse;border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
-.spec-table th{background:var(--ink);color:rgba(255,255,255,.85);padding:12px 20px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.1em}
+.spec-table th{background:linear-gradient(135deg,var(--dark1),var(--dark2));color:rgba(255,255,255,.9);padding:12px 20px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.1em}
 .spec-table td{padding:12px 20px;border-bottom:1px solid var(--border2);font-size:13px;vertical-align:top}
 .spec-table tr:last-child td{border-bottom:none}
 .spec-table td:first-child{width:38%;color:var(--ink3);font-weight:300}
@@ -379,9 +512,9 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 }
 .setup-step:hover{box-shadow:var(--shadow)}
 .setup-sn{
-  width:40px;height:40px;background:var(--ink);border-radius:12px;flex-shrink:0;
+  width:40px;height:40px;background:linear-gradient(135deg,var(--dark1),var(--dark2));border-radius:12px;flex-shrink:0;
   display:flex;align-items:center;justify-content:center;
-  font-family:'Shippori Mincho',serif;font-size:22px;color:rgba(255,255,255,.8);
+  font-family:'Shippori Mincho',serif;font-size:22px;color:rgba(255,255,255,.9);
 }
 .setup-stitle{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px}
 .setup-sdesc{font-size:13px;font-weight:300;color:var(--ink2);line-height:1.85}
@@ -394,9 +527,11 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .caution ul li::before{content:'・';position:absolute;left:0;color:var(--amber)}
 
 .purchase-hero{
-  background:var(--ink);border-radius:var(--r);padding:36px 40px;
+  background:linear-gradient(135deg, var(--dark1), var(--brand-deep));
+  border-radius:var(--r);padding:36px 40px;
   display:flex;align-items:center;gap:32px;margin-bottom:24px;
   position:relative;overflow:hidden;
+  box-shadow:0 8px 32px rgba(90,36,32,.2);
 }
 .purchase-hero::before{
   content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;
@@ -417,9 +552,10 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
 .pcard-body{font-size:12px;font-weight:300;color:var(--ink2);line-height:1.85}
 
 .purchase-cta{
-  background:linear-gradient(135deg,var(--brand),var(--brand-light));
+  background:linear-gradient(135deg, var(--brand-deep), var(--brand), var(--brand-light));
   border-radius:var(--r);padding:28px 36px;
   display:flex;align-items:center;justify-content:space-between;gap:24px;
+  box-shadow:0 6px 24px rgba(212,101,92,.3);
 }
 .cta-t{font-family:'Shippori Mincho',serif;font-size:20px;color:#fff;margin-bottom:6px}
 .cta-s{font-size:13px;font-weight:300;color:rgba(255,255,255,.8);line-height:1.7}
@@ -493,11 +629,62 @@ html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-famil
   <div class="screen">
     <div class="view active" id="v-home">
       <div class="home-wrap">
-        <div class="home-left">
-          <div class="home-eyebrow">Automatic Smart Litter Box</div>
-          <div class="home-title" id="homeTitle">猫のトイレを、<br><em>全自動</em>に。</div>
-          <div class="home-desc" id="homeDesc">排泄後すぐにクリーニング開始。においも、砂の掃除も、健康管理も、mirutoがすべて担います。</div>
-          <div class="home-pills" id="homePills"></div>
+        <div class="home-left" id="gpPanel">
+          <!-- ガラポン結果オーバーレイ -->
+          <div class="gp-result" id="gpResult">
+            <div class="gp-result-bg"></div>
+            <div class="gp-confetti" id="gpConfetti"></div>
+            <div class="gp-result-inner">
+              <div class="gp-grade-badge" id="gpGradeBadge">🎊</div>
+              <div class="gp-grade-label" id="gpGradeLabel"></div>
+              <div class="gp-prize-name" id="gpPrizeName"></div>
+              <div class="gp-result-msg" id="gpResultMsg"></div>
+              <button class="gp-retry-btn" id="gpRetryBtn" onclick="gpReset()">もう一度引く</button>
+            </div>
+          </div>
+
+          <!-- ガラポン本体 -->
+          <div class="gp-title" id="gpTitle">🎰 ガラポン抽選</div>
+          <div class="gp-sub" id="gpSubText">タップして今日の運試し！</div>
+
+          <div class="gp-machine" id="gpMachine" onclick="gpSpin()">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+              <!-- 台座の影 -->
+              <ellipse cx="100" cy="180" rx="70" ry="12" fill="rgba(90,36,32,.3)"/>
+              <!-- 外枠リング -->
+              <circle cx="100" cy="95" r="74" fill="rgba(255,255,255,.07)" stroke="rgba(255,200,195,.4)" stroke-width="2.5"/>
+              <!-- 本体ドラム -->
+              <circle cx="100" cy="95" r="60" fill="rgba(255,255,255,.10)" stroke="rgba(255,180,175,.5)" stroke-width="2"/>
+              <!-- 内側格子 -->
+              <line x1="100" y1="35" x2="100" y2="155" stroke="rgba(255,180,175,.25)" stroke-width="1"/>
+              <line x1="40"  y1="95" x2="160" y2="95"  stroke="rgba(255,180,175,.25)" stroke-width="1"/>
+              <line x1="58"  y1="53" x2="142" y2="137" stroke="rgba(255,180,175,.18)" stroke-width="1"/>
+              <line x1="142" y1="53" x2="58"  y2="137" stroke="rgba(255,180,175,.18)" stroke-width="1"/>
+              <!-- ボール群 -->
+              <g class="gp-ball" id="gpBallGroup">
+                <circle cx="100" cy="80" r="15" fill="#EF857D"/>
+                <circle cx="100" cy="80" r="7"  fill="rgba(255,255,255,.5)"/>
+                <circle cx="76"  cy="102" r="12" fill="#F5A39C"/>
+                <circle cx="76"  cy="102" r="5"  fill="rgba(255,255,255,.4)"/>
+                <circle cx="124" cy="102" r="12" fill="#D4655C"/>
+                <circle cx="124" cy="102" r="5"  fill="rgba(255,255,255,.35)"/>
+                <circle cx="88"  cy="118" r="10" fill="#EF857D" opacity=".8"/>
+                <circle cx="112" cy="118" r="10" fill="#FAC0BB" opacity=".8"/>
+              </g>
+              <!-- ハンドル -->
+              <rect x="156" y="82" width="30" height="11" rx="5.5" fill="rgba(245,163,156,.6)"/>
+              <circle cx="186" cy="87" r="9" fill="#EF857D" stroke="rgba(255,255,255,.4)" stroke-width="1.5"/>
+              <!-- 出口トレイ -->
+              <rect x="66" y="155" width="68" height="20" rx="7" fill="rgba(245,163,156,.35)" stroke="rgba(245,163,156,.6)" stroke-width="1.5"/>
+              <rect x="80"  y="159" width="40" height="12" rx="4" fill="rgba(255,255,255,.08)"/>
+              <!-- 光沢ハイライト -->
+              <ellipse cx="78" cy="70" rx="20" ry="11" fill="rgba(255,255,255,.12)" transform="rotate(-30 78 70)"/>
+              <ellipse cx="88" cy="62" rx="8"  ry="4"  fill="rgba(255,255,255,.15)" transform="rotate(-25 88 62)"/>
+            </svg>
+          </div>
+
+          <div class="gp-tap-hint">TAP TO SPIN</div>
+          <button class="gp-btn" id="gpBtn" onclick="gpSpin()">🎯 抽選する</button>
         </div>
         <div class="home-right">
           <div class="home-prompt">お客様の<span>気になること</span>から始めましょう</div>
@@ -627,6 +814,19 @@ let CONTENT = {
   },
   // メディア: {pageId: [{type, pos, src, caption}]}
   media: {},
+  // ガラポン
+  garapon: {
+    title:    '🎰 ガラポン抽選',
+    sub:      'タップして今日の運試し！',
+    btnText:  '🎯 抽選する',
+    retryBtn: 'もう一度引く',
+    prizes: [
+      {grade:'1等', name:'miruto 自動トイレ 1ヶ月無料レンタル', prob:5,  msg:'🎊 おめでとうございます！1等です！', sub:'スタッフにこの画面をお見せください'},
+      {grade:'2等', name:'専用ねこ砂 プレゼント',               prob:15, msg:'🎉 当たり！2等です！',               sub:'スタッフにこの画面をお見せください'},
+      {grade:'3等', name:'消臭リキッド サンプルプレゼント',      prob:30, msg:'✨ 3等当選！',                       sub:'スタッフにこの画面をお見せください'},
+      {grade:'4等', name:'miruto 10%OFFクーポン',               prob:50, msg:'🌸 4等当選！',                       sub:'スタッフにこの画面をお見せください'},
+    ],
+  },
 };
 
 /* ═══════════════════════════
@@ -903,6 +1103,34 @@ function parseWorkbook(wb){
       }
     } catch(e){ console.warn('embedded image extract failed:', e); }
   }
+
+  // ⑨ ガラポン
+  const d9 = sheets['⑨ ガラポン'];
+  if(d9){
+    const prizes = [];
+    d9.slice(1).forEach(r => {
+      const sec=s(r[0]), key=s(r[1]), val=s(r[2]);
+      // 基本設定
+      if(sec==='基本設定'){
+        if(key==='タイトル')       CONTENT.garapon.title    = val || CONTENT.garapon.title;
+        if(key==='サブテキスト')   CONTENT.garapon.sub      = val || CONTENT.garapon.sub;
+        if(key==='ボタンテキスト') CONTENT.garapon.btnText  = val || CONTENT.garapon.btnText;
+        if(key==='もう一度ボタン') CONTENT.garapon.retryBtn = val || CONTENT.garapon.retryBtn;
+      }
+      // 等級行（A列に「〇等」形式）
+      if(sec.match(/[1-9]等/)){
+        const prob = parseFloat(s(r[2])) || 0;
+        prizes.push({
+          grade: sec,
+          name:  s(r[1]),
+          prob:  prob,
+          msg:   s(r[3]),
+          sub:   s(r[4]),
+        });
+      }
+    });
+    if(prizes.length) CONTENT.garapon.prizes = prizes;
+  }
 }
 
 /* ═══════════════════════════
@@ -915,15 +1143,13 @@ function startApp(){
 }
 
 function renderHome(){
-  // header
-  document.getElementById('hdrSub').textContent = CONTENT.home.sub;
-  // title
-  document.getElementById('homeTitle').innerHTML =
-    `${CONTENT.home.title1}<br><em>${CONTENT.home.titleEm}</em>${CONTENT.home.title3}`;
-  document.getElementById('homeDesc').textContent = CONTENT.home.desc;
-  // pills
-  document.getElementById('homePills').innerHTML =
-    CONTENT.home.pills.filter(p=>p).map(p=>`<span class="pill">${p}</span>`).join('');
+  // ガラポンUI初期化
+  const gp = CONTENT.garapon;
+  document.getElementById('gpTitle').textContent   = gp.title;
+  document.getElementById('gpSubText').textContent = gp.sub;
+  document.getElementById('gpBtn').textContent     = gp.btnText;
+  document.getElementById('gpRetryBtn').textContent = gp.retryBtn;
+
   // concern cards
   document.getElementById('concernGrid').innerHTML =
     CONTENT.home.concerns.map(c=>`
@@ -951,6 +1177,124 @@ function switchView(id){
   document.getElementById('homeBtn').style.display=id==='home'?'none':'flex';
 }
 function goHome(){ switchView('home'); }
+
+/* ═══ GARAPON ═══ */
+let gpSpinning = false;
+
+const GP_GRADE_COLORS = {
+  '1等': {color:'#FFD700', emoji:'🥇'},
+  '2等': {color:'#C0C0C0', emoji:'🥈'},
+  '3等': {color:'#CD7F32', emoji:'🥉'},
+  '4等': {color:'#EF857D', emoji:'🌸'},
+};
+
+function gpDraw(){
+  const prizes = CONTENT.garapon.prizes;
+  const rand = Math.random() * 100;
+  let cumulative = 0;
+  for(const p of prizes){
+    cumulative += p.prob;
+    if(rand < cumulative) return p;
+  }
+  return null; // ハズレ
+}
+
+function gpSpin(){
+  if(gpSpinning) return;
+  gpSpinning = true;
+
+  const btn     = document.getElementById('gpBtn');
+  const machine = document.getElementById('gpMachine');
+  const balls   = document.getElementById('gpBallGroup');
+
+  btn.disabled = true;
+
+  // シェイクアニメ
+  machine.classList.add('shaking');
+  balls.style.animation = 'gpSpin .10s linear infinite';
+
+  // 抽選実行（1.2秒後）
+  setTimeout(()=>{
+    machine.classList.remove('shaking');
+    balls.style.animation = '';
+
+    const prize = gpDraw();
+    gpShowResult(prize);
+    gpSpinning = false;
+    btn.disabled = false;
+  }, 1200);
+}
+
+function gpShowResult(prize){
+  const result = document.getElementById('gpResult');
+  const badge  = document.getElementById('gpGradeBadge');
+  const label  = document.getElementById('gpGradeLabel');
+  const pname  = document.getElementById('gpPrizeName');
+  const msg    = document.getElementById('gpResultMsg');
+
+  if(!prize){
+    // ハズレ
+    badge.textContent = '😿';
+    label.textContent = 'ハズレ…';
+    label.style.color = 'rgba(255,255,255,.6)';
+    pname.textContent = 'またのご挑戦をお待ちしています！';
+    msg.textContent   = '';
+  } else {
+    const meta = GP_GRADE_COLORS[prize.grade] || {color:'var(--brand)', emoji:'🎊'};
+    badge.textContent  = meta.emoji;
+    label.textContent  = prize.grade;
+    label.style.color  = meta.color;
+    pname.textContent  = prize.name;
+    msg.textContent    = prize.sub || '';
+
+    // 1〜2等なら紙吹雪
+    if(prize.grade === '1等' || prize.grade === '2等'){
+      gpFireConfetti();
+    }
+  }
+
+  // メッセージを badge の上に表示
+  badge.previousElementSibling && (badge.previousElementSibling.textContent = prize ? prize.msg : 'またのご挑戦をお待ちしています！');
+
+  // メッセージ要素を追加（badge の前）
+  let msgTop = document.getElementById('gpMsgTop');
+  if(!msgTop){
+    msgTop = document.createElement('div');
+    msgTop.id = 'gpMsgTop';
+    msgTop.style.cssText = 'font-size:14px;font-weight:700;color:#fff;margin-bottom:12px;letter-spacing:.04em;font-family:\'Noto Sans JP\',sans-serif;';
+    badge.parentNode.insertBefore(msgTop, badge);
+  }
+  msgTop.textContent = prize ? (prize.msg || '') : 'またのご挑戦をお待ちしています！';
+
+  result.classList.add('show');
+}
+
+function gpReset(){
+  document.getElementById('gpResult').classList.remove('show');
+  document.getElementById('gpConfetti').innerHTML = '';
+  const msgTop = document.getElementById('gpMsgTop');
+  if(msgTop) msgTop.textContent = '';
+}
+
+function gpFireConfetti(){
+  const container = document.getElementById('gpConfetti');
+  container.innerHTML = '';
+  const colors = ['#EF857D','#F5A39C','#FFD700','#FF69B4','#87CEEB','#98FB98','#DDA0DD','#FFA07A'];
+  for(let i=0; i<40; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = [
+      `left:${Math.random()*100}%`,
+      `background:${colors[Math.floor(Math.random()*colors.length)]}`,
+      `width:${6+Math.random()*6}px`,
+      `height:${8+Math.random()*8}px`,
+      `border-radius:${Math.random()>0.5?'50%':'2px'}`,
+      `animation:confettiFall ${1.5+Math.random()*2}s ease ${Math.random()*0.6}s forwards`,
+      `transform:rotate(${Math.random()*360}deg)`,
+    ].join(';');
+    container.appendChild(el);
+  }
+}
 
 /* ═══ CONCERN DETAIL ═══ */
 const RELATED={odor:['clean','health'],clean:['odor','health'],health:['odor','new'],new:['clean','odor'],cost:['clean','multi'],multi:['health','cost']};
