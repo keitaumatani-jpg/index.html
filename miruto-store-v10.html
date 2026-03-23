@@ -1,0 +1,1560 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+<title>miruto｜自動トイレ 店頭ガイド</title>
+<link href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@400;600;700;800&family=Noto+Sans+JP:wght@300;400;500;700&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<style>
+/* ═══════════════════════════
+   BRAND COLOR PALETTE
+   ベース: #ef857d (mirutoブランドカラー)
+═══════════════════════════ */
+:root {
+  /* ─ ブランドカラー中心のピンク系パレット ─ */
+  --brand:       #EF857D;   /* メインブランドカラー */
+  --brand-deep:  #D4655C;   /* ダーク（ホバー・強調） */
+  --brand-light: #F5A39C;   /* ライト */
+  --brand-pale:  #FDF0EF;   /* 極薄ピンク（背景） */
+  --brand-pale2: #FAE3E1;   /* 薄ピンク（アクセント背景） */
+  --rose-mid:    #E8736A;   /* 中間 */
+
+  /* ─ ニュートラル（ウォームトーン） ─ */
+  --bg:          #FDF8F7;   /* ページ背景 */
+  --surface:     #FFFBFB;   /* カード背景 */
+  --surface2:    #F9F0EF;   /* セカンダリ背景 */
+  --border:      #EDD5D3;   /* ボーダー */
+  --border2:     #F5E5E4;   /* 薄ボーダー */
+  --ink:         #2A1F1E;   /* 最暗テキスト */
+  --ink2:        #4E3836;   /* 本文テキスト */
+  --ink3:        #9A7A78;   /* サブテキスト */
+
+  /* ─ アクセント ─ */
+  --amber:       #D4855A;   /* ウォームオレンジ（Q&Aマーク） */
+  --amber-pale:  #FDF1EB;
+
+  --r:   16px;
+  --r2:  12px;
+  --shadow:  0 2px 16px rgba(239,133,125,.10);
+  --shadow2: 0 6px 32px rgba(239,133,125,.18);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{width:100%;height:100%;overflow:hidden;background:var(--bg);font-family:'Noto Sans JP',sans-serif;color:var(--ink)}
+
+.app{display:flex;flex-direction:column;height:100vh;width:100vw}
+
+/* ══ LOADING SCREEN ══ */
+#loadingScreen{
+  position:fixed;inset:0;background:var(--brand);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  z-index:999;transition:opacity .4s;
+}
+#loadingScreen.hidden{opacity:0;pointer-events:none}
+.loading-logo{font-family:'Shippori Mincho',serif;font-size:36px;color:#fff;letter-spacing:.15em;margin-bottom:16px}
+.loading-sub{font-size:12px;color:rgba(255,255,255,.7);letter-spacing:.12em;margin-bottom:32px}
+.loading-bar-wrap{width:200px;height:3px;background:rgba(255,255,255,.25);border-radius:2px;overflow:hidden}
+.loading-bar{height:100%;background:#fff;border-radius:2px;animation:loadBar 1.2s ease infinite}
+@keyframes loadBar{0%{width:0;margin-left:0}50%{width:60%;margin-left:20%}100%{width:0;margin-left:100%}}
+
+/* ══ FILE UPLOAD FALLBACK ══ */
+#uploadPrompt{
+  position:fixed;inset:0;background:var(--bg);
+  display:none;flex-direction:column;align-items:center;justify-content:center;
+  gap:20px;z-index:998;padding:32px;
+}
+.upload-box{
+  border:2px dashed var(--brand);border-radius:var(--r);
+  padding:48px 40px;text-align:center;cursor:pointer;
+  background:var(--brand-pale);max-width:480px;width:100%;
+  transition:background .2s;
+}
+.upload-box:hover{background:var(--brand-pale2)}
+.upload-icon{font-size:48px;margin-bottom:16px}
+.upload-title{font-family:'Shippori Mincho',serif;font-size:22px;color:var(--ink);margin-bottom:8px}
+.upload-desc{font-size:13px;color:var(--ink3);line-height:1.7}
+.upload-btn{
+  background:var(--brand);color:#fff;border:none;
+  padding:14px 32px;border-radius:var(--r2);
+  font-size:14px;font-weight:700;cursor:pointer;
+  font-family:'Noto Sans JP',sans-serif;
+  transition:background .2s;
+}
+.upload-btn:hover{background:var(--brand-deep)}
+#fileInput{display:none}
+.upload-note{font-size:11px;color:var(--ink3);text-align:center}
+
+/* ══ HEADER ══ */
+.hdr{
+  display:flex;align-items:center;gap:12px;
+  padding:0 28px;height:60px;flex-shrink:0;
+  background:var(--ink);
+  position:relative;z-index:10;
+}
+.hdr-logo{font-family:'Shippori Mincho',serif;font-size:22px;color:#FFFBFB;letter-spacing:.12em}
+.hdr-divider{width:1px;height:18px;background:rgba(255,255,255,.2)}
+.hdr-sub{font-size:11px;font-weight:300;color:rgba(255,255,255,.5);letter-spacing:.16em;margin-right:auto}
+.hdr-home{
+  display:flex;align-items:center;gap:6px;background:none;
+  border:1px solid rgba(255,255,255,.2);
+  color:rgba(255,255,255,.6);font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:500;
+  padding:6px 14px;border-radius:20px;cursor:pointer;letter-spacing:.06em;transition:all .2s;
+}
+.hdr-home:hover{border-color:rgba(255,255,255,.5);color:#fff}
+.hdr-update{
+  display:flex;align-items:center;gap:5px;background:none;
+  border:1px solid rgba(255,255,255,.15);
+  color:rgba(255,255,255,.4);font-family:'Noto Sans JP',sans-serif;font-size:11px;font-weight:500;
+  padding:5px 12px;border-radius:20px;cursor:pointer;letter-spacing:.06em;transition:all .2s;
+  margin-left:8px;
+}
+.hdr-update:hover{border-color:rgba(255,255,255,.4);color:rgba(255,255,255,.8)}
+
+/* ══ SCREENS ══ */
+.screen{flex:1;overflow:hidden;position:relative}
+.view{
+  position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  opacity:0;pointer-events:none;transition:opacity .3s,transform .3s;transform:translateY(10px)
+}
+.view.active{opacity:1;pointer-events:all;transform:translateY(0)}
+
+/* ══════════════════════
+   HOME
+══════════════════════ */
+.home-wrap{display:grid;grid-template-columns:420px 1fr;min-height:calc(100vh - 60px)}
+
+/* ── GARAPON LEFT PANEL ── */
+.home-left{
+  background:var(--ink);
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  position:relative;overflow:hidden;padding:40px 32px;
+  gap:0;
+}
+.home-left::before{
+  content:'';position:absolute;inset:0;
+  background:
+    radial-gradient(ellipse 60% 50% at 50% 30%, rgba(239,133,125,.18), transparent),
+    radial-gradient(ellipse 80% 60% at 20% 80%, rgba(239,133,125,.08), transparent);
+  pointer-events:none;
+}
+
+/* ガラポンタイトル */
+.gp-title{
+  font-family:'Shippori Mincho',serif;font-size:22px;color:#FFFBFB;
+  letter-spacing:.1em;margin-bottom:6px;position:relative;z-index:1;text-align:center;
+}
+.gp-sub{
+  font-size:12px;font-weight:300;color:rgba(255,255,255,.5);
+  letter-spacing:.1em;margin-bottom:32px;position:relative;z-index:1;text-align:center;
+}
+
+/* ガラポン本体 */
+.gp-machine{
+  position:relative;z-index:1;width:200px;height:200px;
+  cursor:pointer;margin-bottom:28px;
+  filter:drop-shadow(0 12px 40px rgba(239,133,125,.35));
+  transition:transform .15s;
+  -webkit-tap-highlight-color:transparent;
+}
+.gp-machine:hover{transform:scale(1.04)}
+.gp-machine:active{transform:scale(0.97)}
+
+/* SVGアニメーション */
+.gp-ball{transform-origin:center;transition:none}
+.gp-machine.spinning .gp-ball{
+  animation:gpSpin .12s linear infinite;
+}
+@keyframes gpSpin{
+  0%  {transform:rotate(0deg) scale(1)}
+  25% {transform:rotate(90deg) scale(1.08)}
+  50% {transform:rotate(180deg) scale(1)}
+  75% {transform:rotate(270deg) scale(1.08)}
+  100%{transform:rotate(360deg) scale(1)}
+}
+@keyframes gpShake{
+  0%,100%{transform:translateX(0) rotate(0deg)}
+  15%{transform:translateX(-8px) rotate(-4deg)}
+  30%{transform:translateX(8px) rotate(4deg)}
+  45%{transform:translateX(-6px) rotate(-3deg)}
+  60%{transform:translateX(6px) rotate(3deg)}
+  75%{transform:translateX(-3px) rotate(-1deg)}
+  90%{transform:translateX(3px) rotate(1deg)}
+}
+.gp-machine.shaking{animation:gpShake .5s ease}
+
+/* タップ誘導 */
+.gp-tap-hint{
+  font-size:11px;color:rgba(255,255,255,.4);letter-spacing:.14em;
+  margin-top:-16px;margin-bottom:24px;position:relative;z-index:1;
+  animation:gpPulse 2s ease-in-out infinite;
+}
+@keyframes gpPulse{0%,100%{opacity:.4}50%{opacity:.9}}
+
+/* 抽選ボタン */
+.gp-btn{
+  background:linear-gradient(135deg,var(--brand),var(--brand-light));
+  color:#fff;border:none;border-radius:50px;
+  padding:16px 40px;font-size:15px;font-weight:700;
+  font-family:'Noto Sans JP',sans-serif;letter-spacing:.06em;
+  cursor:pointer;position:relative;z-index:1;
+  box-shadow:0 6px 24px rgba(239,133,125,.4);
+  transition:all .2s;-webkit-tap-highlight-color:transparent;
+}
+.gp-btn:hover{transform:translateY(-2px);box-shadow:0 10px 32px rgba(239,133,125,.5)}
+.gp-btn:active{transform:translateY(0)}
+.gp-btn:disabled{opacity:.5;cursor:not-allowed;transform:none}
+
+/* 結果オーバーレイ */
+.gp-result{
+  position:absolute;inset:0;z-index:10;
+  display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:32px;text-align:center;
+  opacity:0;pointer-events:none;
+  transition:opacity .4s ease;
+}
+.gp-result.show{opacity:1;pointer-events:all}
+
+.gp-result-bg{
+  position:absolute;inset:0;
+  background:rgba(26,20,18,.92);
+  backdrop-filter:blur(4px);
+}
+.gp-result-inner{position:relative;z-index:1;width:100%}
+
+.gp-grade-badge{
+  font-family:'Shippori Mincho',serif;
+  font-size:56px;line-height:1;
+  margin-bottom:8px;
+  animation:gpBounce .6s cubic-bezier(.36,.07,.19,.97) both;
+}
+@keyframes gpBounce{
+  0%{transform:scale(0) rotate(-10deg);opacity:0}
+  60%{transform:scale(1.2) rotate(3deg)}
+  80%{transform:scale(.95)}
+  100%{transform:scale(1) rotate(0deg);opacity:1}
+}
+.gp-grade-label{
+  font-family:'Shippori Mincho',serif;font-size:28px;
+  font-weight:700;margin-bottom:12px;
+}
+.gp-prize-name{
+  font-size:14px;font-weight:500;color:rgba(255,255,255,.85);
+  line-height:1.6;margin-bottom:8px;
+  background:rgba(255,255,255,.08);border-radius:10px;
+  padding:12px 16px;
+}
+.gp-result-msg{
+  font-size:12px;color:rgba(255,255,255,.5);
+  line-height:1.7;margin-bottom:24px;
+}
+.gp-retry-btn{
+  background:rgba(255,255,255,.12);color:rgba(255,255,255,.7);
+  border:1px solid rgba(255,255,255,.2);border-radius:24px;
+  padding:10px 28px;font-size:12px;font-weight:500;
+  cursor:pointer;font-family:'Noto Sans JP',sans-serif;
+  transition:all .2s;
+}
+.gp-retry-btn:hover{background:rgba(255,255,255,.2);color:#fff}
+
+/* 紙吹雪 */
+.gp-confetti{
+  position:absolute;top:0;left:0;width:100%;height:100%;
+  pointer-events:none;z-index:5;overflow:hidden;
+}
+.confetti-piece{
+  position:absolute;top:-10px;width:8px;height:10px;
+  border-radius:2px;opacity:0;
+}
+@keyframes confettiFall{
+  0%{transform:translateY(-10px) rotate(0deg);opacity:1}
+  100%{transform:translateY(110vh) rotate(720deg);opacity:0}
+}
+
+/* right */
+.home-right{padding:48px 44px 48px 40px;display:flex;flex-direction:column;gap:16px}
+.home-prompt{font-family:'Shippori Mincho',serif;font-size:18px;color:var(--ink2);margin-bottom:4px;line-height:1.6}
+.home-prompt span{color:var(--brand)}
+.concern-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px;flex:1}
+
+.concern-btn{
+  background:var(--surface);border:1.5px solid var(--border2);border-radius:var(--r);
+  padding:22px 20px;text-align:left;cursor:pointer;
+  display:flex;flex-direction:column;gap:10px;
+  transition:all .22s;position:relative;overflow:hidden;
+}
+.concern-btn::after{
+  content:'';position:absolute;bottom:0;left:0;right:0;height:3px;
+  background:var(--brand);transform:scaleX(0);transform-origin:left;
+  transition:transform .25s ease;
+}
+.concern-btn:hover{border-color:var(--brand);box-shadow:var(--shadow2);transform:translateY(-2px)}
+.concern-btn:hover::after{transform:scaleX(1)}
+.concern-label{font-size:14px;font-weight:700;color:var(--ink);line-height:1.45}
+.concern-sub{font-size:11px;font-weight:300;color:var(--ink3);line-height:1.6}
+.concern-img{
+  width:100%;aspect-ratio:16/9;object-fit:cover;
+  border-radius:8px;margin-top:4px;
+  display:block;
+}
+.concern-img-placeholder{display:none}
+.concern-arrow{margin-top:auto;font-size:13px;color:var(--ink3);display:flex;align-items:center;gap:4px;font-weight:500;transition:color .2s,gap .2s}
+.concern-btn:hover .concern-arrow{color:var(--brand);gap:8px}
+
+.explore-row{display:flex;gap:10px;border-top:1px solid var(--border2);padding-top:14px;margin-top:auto}
+.explore-chip{
+  flex:1;background:var(--surface2);border:1px solid var(--border);
+  border-radius:var(--r2);padding:12px 16px;cursor:pointer;
+  display:flex;align-items:center;gap:10px;
+  font-size:12px;font-weight:700;color:var(--ink2);transition:all .18s;
+}
+.explore-chip:hover{background:var(--brand-pale);border-color:var(--brand);color:var(--brand-deep)}
+.explore-chip-icon{font-size:18px}
+
+/* ══════════════════════
+   DETAIL
+══════════════════════ */
+.detail-layout{display:grid;grid-template-columns:1fr 320px;min-height:calc(100vh - 60px);gap:0}
+.detail-main{padding:44px 44px 60px;overflow-y:auto}
+.detail-sidebar{
+  background:var(--surface2);border-left:1px solid var(--border);
+  padding:32px 28px;display:flex;flex-direction:column;gap:16px;overflow-y:auto;
+}
+
+.breadcrumb{display:flex;align-items:center;gap:8px;margin-bottom:28px;flex-wrap:wrap}
+.bc-home{font-size:12px;color:var(--brand);cursor:pointer;font-weight:500}
+.bc-sep{color:var(--border);font-size:14px}
+.bc-current{font-size:12px;color:var(--ink3)}
+
+.ans-badge{
+  display:inline-flex;align-items:center;gap:8px;
+  background:var(--brand-pale);border:1px solid rgba(239,133,125,.3);
+  color:var(--brand-deep);font-size:11px;font-weight:700;
+  padding:5px 14px;border-radius:20px;letter-spacing:.06em;margin-bottom:16px;
+}
+.ans-title{font-family:'Shippori Mincho',serif;font-size:28px;line-height:1.4;color:var(--ink);margin-bottom:10px}
+.ans-lead{font-size:14px;font-weight:300;color:var(--ink2);line-height:1.9;margin-bottom:32px}
+
+.ans-section{margin-bottom:28px}
+.ans-section-title{
+  font-size:11px;font-weight:700;letter-spacing:.16em;
+  color:var(--brand-deep);text-transform:uppercase;margin-bottom:14px;
+  display:flex;align-items:center;gap:8px;
+}
+.ans-section-title::after{content:'';flex:1;height:1px;background:var(--brand-pale2)}
+
+.point-list{display:grid;gap:10px}
+.point-item{display:flex;align-items:flex-start;gap:14px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:16px 18px}
+.point-check{
+  width:24px;height:24px;background:var(--brand);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;color:#fff;font-size:12px;flex-shrink:0;margin-top:1px;
+}
+.point-text{font-size:13px;color:var(--ink2);line-height:1.8;font-weight:300}
+.point-text strong{color:var(--ink);font-weight:700}
+
+.faq-mini-list{display:grid;gap:8px}
+.faq-mini{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);overflow:hidden;cursor:pointer}
+.faq-mini-q{display:flex;align-items:center;gap:12px;padding:14px 16px}
+.faq-mini-qmark{
+  width:24px;height:24px;background:var(--amber-pale);
+  border:1px solid rgba(212,133,90,.2);border-radius:6px;
+  display:flex;align-items:center;justify-content:center;
+  font-size:12px;font-weight:700;color:var(--amber);flex-shrink:0;
+}
+.faq-mini-qtext{flex:1;font-size:13px;font-weight:700;color:var(--ink)}
+.faq-mini-chev{font-size:16px;color:var(--ink3);transition:transform .2s;flex-shrink:0}
+.faq-mini.open .faq-mini-chev{transform:rotate(180deg)}
+.faq-mini-a{max-height:0;overflow:hidden;transition:max-height .28s ease}
+.faq-mini-ainner{padding:0 16px 14px 52px;font-size:12px;font-weight:300;color:var(--ink2);line-height:1.9}
+
+.step-list{display:grid;gap:10px}
+.step-row{display:flex;align-items:flex-start;gap:16px;background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);padding:16px 18px}
+.step-num{
+  width:32px;height:32px;background:var(--ink);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Shippori Mincho',serif;font-size:17px;color:rgba(255,255,255,.85);flex-shrink:0;
+}
+.step-title{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:4px}
+.step-desc{font-size:12px;font-weight:300;color:var(--ink2);line-height:1.8}
+.step-tip{margin-top:6px;font-size:11px;color:var(--brand-deep);font-weight:500}
+
+/* ── MEDIA BLOCK ── */
+.media-block{margin:24px 0}
+.media-block-caption{
+  font-size:11px;font-weight:500;color:var(--ink3);
+  margin-top:8px;text-align:center;letter-spacing:.04em;
+}
+.media-img{
+  width:100%;border-radius:var(--r2);
+  display:block;object-fit:cover;
+  border:1px solid var(--border2);
+  background:var(--surface2);
+}
+.media-video-wrap{
+  position:relative;width:100%;padding-top:56.25%;/* 16:9 */
+  border-radius:var(--r2);overflow:hidden;
+  border:1px solid var(--border2);background:#000;
+}
+.media-video-wrap iframe{
+  position:absolute;inset:0;width:100%;height:100%;border:none;
+}
+
+/* sidebar */
+.sb-label{font-size:10px;font-weight:700;letter-spacing:.18em;color:var(--ink3);text-transform:uppercase;margin-bottom:10px}
+.product-card{background:var(--surface);border:1px solid var(--border);border-radius:var(--r);padding:20px}
+.product-visual{
+  background:linear-gradient(145deg,var(--brand-pale2),var(--brand-pale));
+  border-radius:10px;height:120px;
+  display:flex;align-items:center;justify-content:center;font-size:60px;margin-bottom:14px;
+}
+.product-name{font-family:'Shippori Mincho',serif;font-size:17px;color:var(--ink);margin-bottom:4px}
+.product-price{font-size:22px;font-weight:700;color:var(--ink);letter-spacing:.01em}
+.product-price-sub{font-size:11px;font-weight:300;color:var(--ink3);margin-left:4px}
+.product-note{font-size:11px;font-weight:300;color:var(--ink3);line-height:1.7;margin-top:8px}
+
+.spec-mini{display:grid;gap:6px;margin-bottom:4px}
+.spec-row{display:flex;justify-content:space-between;align-items:baseline;padding:8px 12px;background:var(--surface);border-radius:8px;border:1px solid var(--border2)}
+.spec-key{font-size:11px;font-weight:300;color:var(--ink3)}
+.spec-val{font-size:12px;font-weight:700;color:var(--ink)}
+
+.sb-btn{
+  width:100%;padding:15px;border-radius:var(--r2);
+  font-family:'Noto Sans JP',sans-serif;font-size:13px;font-weight:700;
+  cursor:pointer;transition:all .2s;letter-spacing:.04em;border:none;
+}
+.sb-btn-primary{background:var(--brand);color:#fff}
+.sb-btn-primary:hover{background:var(--brand-deep);box-shadow:0 4px 20px rgba(239,133,125,.35)}
+.sb-btn-secondary{background:var(--surface);border:1.5px solid var(--border);color:var(--ink2);margin-top:8px}
+.sb-btn-secondary:hover{border-color:var(--brand);color:var(--brand-deep)}
+
+.related-list{display:grid;gap:8px}
+.related-chip{
+  display:flex;align-items:center;gap:12px;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--r2);padding:12px 14px;cursor:pointer;transition:all .18s;
+}
+.related-chip:hover{border-color:var(--brand);background:var(--brand-pale)}
+.related-chip-text{font-size:12px;font-weight:700;color:var(--ink2)}
+.related-chip:hover .related-chip-text{color:var(--brand-deep)}
+.related-chip-arr{margin-left:auto;font-size:14px;color:var(--border)}
+
+/* ══════════════════════
+   BROWSE
+══════════════════════ */
+.browse-wrap{padding:44px 48px 60px;max-width:820px;margin:0 auto}
+.browse-title{font-family:'Shippori Mincho',serif;font-size:30px;color:var(--ink);margin-bottom:6px}
+.browse-lead{font-size:13px;font-weight:300;color:var(--ink3);line-height:1.8;margin-bottom:36px;border-bottom:1px solid var(--border2);padding-bottom:24px}
+
+.feat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-bottom:36px}
+.feat-card{
+  background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);
+  padding:28px 24px;transition:all .2s;position:relative;overflow:hidden;
+}
+.feat-card::before{
+  content:'';position:absolute;top:0;left:0;right:0;height:3px;
+  background:var(--brand);transform:scaleX(0);transform-origin:left;transition:transform .28s ease;
+}
+.feat-card:hover{box-shadow:var(--shadow2);transform:translateY(-2px)}
+.feat-card:hover::before{transform:scaleX(1)}
+.feat-n{font-family:'Shippori Mincho',serif;font-size:11px;color:var(--ink3);letter-spacing:.14em;margin-bottom:10px}
+.feat-ico{font-size:32px;margin-bottom:12px;display:block}
+.feat-ttl{font-size:14px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.feat-txt{font-size:12px;font-weight:300;color:var(--ink2);line-height:1.85}
+
+.spec-table{width:100%;border-collapse:collapse;border:1px solid var(--border2);border-radius:var(--r);overflow:hidden}
+.spec-table th{background:var(--ink);color:rgba(255,255,255,.85);padding:12px 20px;text-align:left;font-size:11px;font-weight:700;letter-spacing:.1em}
+.spec-table td{padding:12px 20px;border-bottom:1px solid var(--border2);font-size:13px;vertical-align:top}
+.spec-table tr:last-child td{border-bottom:none}
+.spec-table td:first-child{width:38%;color:var(--ink3);font-weight:300}
+.spec-table td:last-child{font-weight:500;color:var(--ink)}
+.spec-table tr:nth-child(even) td{background:var(--bg)}
+
+.faq-cats{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:24px}
+.fcat{
+  padding:7px 17px;border-radius:20px;border:1.5px solid var(--border);
+  background:transparent;color:var(--ink2);font-size:12px;font-weight:700;
+  cursor:pointer;font-family:'Noto Sans JP',sans-serif;letter-spacing:.04em;transition:all .18s;
+}
+.fcat:hover{border-color:var(--brand);color:var(--brand-deep)}
+.fcat.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.faq-all{display:grid;gap:8px}
+
+.faq-card{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r2);overflow:hidden}
+.faq-card-q{display:flex;align-items:center;gap:14px;padding:16px 20px;cursor:pointer;transition:background .16s}
+.faq-card-q:hover{background:var(--brand-pale)}
+.faq-qm{
+  width:28px;height:28px;background:var(--amber-pale);
+  border:1px solid rgba(212,133,90,.2);border-radius:8px;
+  display:flex;align-items:center;justify-content:center;
+  font-weight:700;font-size:14px;color:var(--amber);flex-shrink:0;
+}
+.faq-qt{flex:1;font-size:14px;font-weight:700;color:var(--ink);line-height:1.45}
+.faq-ch{font-size:18px;color:var(--ink3);transition:transform .22s;flex-shrink:0}
+.faq-card.open .faq-ch{transform:rotate(180deg)}
+.faq-card-a{max-height:0;overflow:hidden;transition:max-height .3s ease}
+.faq-ai{padding:0 20px 18px 62px;font-size:13px;font-weight:300;color:var(--ink2);line-height:1.9}
+
+.setup-steps{display:grid;gap:14px;margin-bottom:28px}
+.setup-step{
+  display:flex;gap:20px;align-items:flex-start;
+  background:var(--surface);border:1px solid var(--border2);
+  border-radius:var(--r);padding:22px 24px;transition:all .2s;
+}
+.setup-step:hover{box-shadow:var(--shadow)}
+.setup-sn{
+  width:40px;height:40px;background:var(--ink);border-radius:12px;flex-shrink:0;
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Shippori Mincho',serif;font-size:22px;color:rgba(255,255,255,.8);
+}
+.setup-stitle{font-size:15px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.setup-sdesc{font-size:13px;font-weight:300;color:var(--ink2);line-height:1.85}
+.setup-stip{margin-top:8px;font-size:12px;color:var(--brand-deep);font-weight:500;display:flex;align-items:center;gap:5px}
+
+.caution{background:var(--amber-pale);border:1px solid rgba(212,133,90,.25);border-radius:var(--r);padding:20px 24px}
+.caution-hd{font-size:13px;font-weight:700;color:var(--amber);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.caution ul{list-style:none}
+.caution ul li{font-size:13px;font-weight:300;color:var(--ink2);line-height:1.85;padding-left:16px;position:relative}
+.caution ul li::before{content:'・';position:absolute;left:0;color:var(--amber)}
+
+.purchase-hero{
+  background:var(--ink);border-radius:var(--r);padding:36px 40px;
+  display:flex;align-items:center;gap:32px;margin-bottom:24px;
+  position:relative;overflow:hidden;
+}
+.purchase-hero::before{
+  content:'';position:absolute;right:-60px;top:-60px;width:260px;height:260px;border-radius:50%;
+  background:radial-gradient(circle,rgba(239,133,125,.18),transparent 70%);
+}
+.ph-info{}
+.ph-name{font-family:'Shippori Mincho',serif;font-size:24px;color:var(--brand-light);margin-bottom:8px}
+.ph-desc{font-size:13px;font-weight:300;color:rgba(255,255,255,.55);line-height:1.8;margin-bottom:18px;max-width:360px}
+.ph-price{display:flex;align-items:baseline;gap:8px}
+.ph-yen{font-family:'Shippori Mincho',serif;font-size:40px;color:#FFFBFB}
+.ph-tax{font-size:12px;color:rgba(255,255,255,.45);font-weight:300}
+.ph-img{width:140px;height:140px;flex-shrink:0;background:rgba(239,133,125,.12);border-radius:14px;display:flex;align-items:center;justify-content:center;font-size:70px}
+
+.purchase-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:24px}
+.pcard{background:var(--surface);border:1px solid var(--border2);border-radius:var(--r);padding:20px 22px}
+.pcard-ico{font-size:24px;margin-bottom:10px;display:block}
+.pcard-ttl{font-size:13px;font-weight:700;color:var(--ink);margin-bottom:6px}
+.pcard-body{font-size:12px;font-weight:300;color:var(--ink2);line-height:1.85}
+
+.purchase-cta{
+  background:linear-gradient(135deg,var(--brand),var(--brand-light));
+  border-radius:var(--r);padding:28px 36px;
+  display:flex;align-items:center;justify-content:space-between;gap:24px;
+}
+.cta-t{font-family:'Shippori Mincho',serif;font-size:20px;color:#fff;margin-bottom:6px}
+.cta-s{font-size:13px;font-weight:300;color:rgba(255,255,255,.8);line-height:1.7}
+.cta-b{
+  background:#fff;color:var(--brand-deep);border:none;border-radius:var(--r2);
+  padding:16px 28px;font-size:14px;font-weight:700;cursor:pointer;
+  white-space:nowrap;font-family:'Noto Sans JP',sans-serif;
+  transition:all .2s;flex-shrink:0;letter-spacing:.04em;
+}
+.cta-b:hover{transform:scale(1.04);box-shadow:0 6px 24px rgba(0,0,0,.15)}
+
+/* ANIM */
+@keyframes fadeUp{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:translateY(0)}}
+.view.active .home-wrap,.view.active .detail-layout,.view.active .browse-wrap{animation:fadeUp .35s ease both}
+
+/* RESPONSIVE */
+@media(max-width:900px){
+  .home-wrap{grid-template-columns:1fr;min-height:unset}
+  .home-left{padding:36px 24px}
+  .home-title{font-size:32px}
+  .home-right{padding:28px 20px 36px}
+  .concern-grid{grid-template-columns:1fr 1fr}
+  .detail-layout{grid-template-columns:1fr;min-height:unset}
+  .detail-sidebar{border-left:none;border-top:1px solid var(--border)}
+  .detail-main{padding:28px 20px 40px}
+  .browse-wrap{padding:28px 20px 48px}
+  .feat-grid{grid-template-columns:1fr 1fr}
+  .purchase-grid{grid-template-columns:1fr 1fr}
+  .purchase-hero{flex-direction:column;gap:16px;padding:24px}
+  .ph-img{display:none}
+  .purchase-cta{flex-direction:column;text-align:center}
+}
+@media(max-width:560px){
+  .concern-grid{grid-template-columns:1fr}
+  .feat-grid{grid-template-columns:1fr}
+  .purchase-grid{grid-template-columns:1fr}
+}
+</style>
+</head>
+<body>
+<div id="loadingScreen">
+  <div class="loading-logo">miruto</div>
+  <div class="loading-sub">店頭ガイド読み込み中...</div>
+  <div class="loading-bar-wrap"><div class="loading-bar"></div></div>
+</div>
+
+<div id="uploadPrompt">
+  <div class="upload-box" onclick="document.getElementById('fileInput').click()">
+    <div class="upload-icon">📊</div>
+    <div class="upload-title">コンテンツファイルを読み込む</div>
+    <div class="upload-desc">
+      「miruto_content.xlsx」をアップロードしてください。<br>
+      スプレッドシートのテキストがこの画面に反映されます。
+    </div>
+  </div>
+  <button class="upload-btn" onclick="document.getElementById('fileInput').click()">XLSXファイルを選択</button>
+  <div class="upload-note">※ ファイルはブラウザ内でのみ処理されます。外部には送信されません。<br>一度読み込むと次回から自動で復元されます。</div>
+  <input type="file" id="fileInput" accept=".xlsx,.xls" onchange="handleFile(event, false)">
+</div>
+
+<div class="app" id="mainApp" style="display:none">
+  <header class="hdr">
+    <div class="hdr-logo">miruto</div>
+    <div class="hdr-divider"></div>
+    <div class="hdr-sub" id="hdrSub">自動トイレ コンシェルジュ</div>
+    <button class="hdr-home" id="homeBtn" style="display:none" onclick="goHome()">← トップへ戻る</button>
+    <button class="hdr-update" onclick="document.getElementById('fileInputUpdate').click()" title="XLSXを更新">↺ 更新</button>
+    <input type="file" id="fileInputUpdate" accept=".xlsx,.xls" style="display:none" onchange="handleFile(event, true)">
+  </header>
+
+  <div class="screen">
+    <div class="view active" id="v-home">
+      <div class="home-wrap">
+        <div class="home-left" id="gpPanel">
+          <!-- ガラポン結果オーバーレイ -->
+          <div class="gp-result" id="gpResult">
+            <div class="gp-result-bg"></div>
+            <div class="gp-confetti" id="gpConfetti"></div>
+            <div class="gp-result-inner">
+              <div class="gp-grade-badge" id="gpGradeBadge">🎊</div>
+              <div class="gp-grade-label" id="gpGradeLabel"></div>
+              <div class="gp-prize-name" id="gpPrizeName"></div>
+              <div class="gp-result-msg" id="gpResultMsg"></div>
+              <button class="gp-retry-btn" id="gpRetryBtn" onclick="gpReset()">もう一度引く</button>
+            </div>
+          </div>
+
+          <!-- ガラポン本体 -->
+          <div class="gp-title" id="gpTitle">🎰 ガラポン抽選</div>
+          <div class="gp-sub" id="gpSubText">タップして今日の運試し！</div>
+
+          <div class="gp-machine" id="gpMachine" onclick="gpSpin()">
+            <svg viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg" width="200" height="200">
+              <!-- 台座 -->
+              <ellipse cx="100" cy="178" rx="68" ry="14" fill="rgba(239,133,125,.25)"/>
+              <!-- 本体ドラム -->
+              <circle cx="100" cy="95" r="72" fill="rgba(255,255,255,.06)" stroke="rgba(239,133,125,.5)" stroke-width="2"/>
+              <circle cx="100" cy="95" r="58" fill="rgba(239,133,125,.08)" stroke="rgba(239,133,125,.3)" stroke-width="1.5"/>
+              <!-- 内側の格子線 -->
+              <line x1="100" y1="37" x2="100" y2="153" stroke="rgba(239,133,125,.2)" stroke-width="1"/>
+              <line x1="42" y1="95" x2="158" y2="95" stroke="rgba(239,133,125,.2)" stroke-width="1"/>
+              <line x1="59" y1="54" x2="141" y2="136" stroke="rgba(239,133,125,.15)" stroke-width="1"/>
+              <line x1="141" y1="54" x2="59" y2="136" stroke="rgba(239,133,125,.15)" stroke-width="1"/>
+              <!-- ボール群 -->
+              <g class="gp-ball" id="gpBallGroup">
+                <circle cx="100" cy="80" r="14" fill="#EF857D" opacity="0.95"/>
+                <circle cx="100" cy="80" r="6" fill="rgba(255,255,255,.4)"/>
+                <circle cx="76" cy="100" r="11" fill="#F5A39C" opacity="0.85"/>
+                <circle cx="76" cy="100" r="5" fill="rgba(255,255,255,.35)"/>
+                <circle cx="124" cy="100" r="11" fill="#D4655C" opacity="0.85"/>
+                <circle cx="124" cy="100" r="5" fill="rgba(255,255,255,.3)"/>
+                <circle cx="88" cy="116" r="10" fill="#EF857D" opacity="0.75"/>
+                <circle cx="112" cy="116" r="10" fill="#F5A39C" opacity="0.75"/>
+              </g>
+              <!-- ハンドル -->
+              <rect x="156" y="82" width="28" height="10" rx="5" fill="rgba(239,133,125,.7)"/>
+              <circle cx="184" cy="87" r="8" fill="var(--brand)" stroke="rgba(255,255,255,.3)" stroke-width="1.5"/>
+              <!-- 出口 -->
+              <rect x="68" y="155" width="64" height="20" rx="6" fill="rgba(239,133,125,.3)" stroke="rgba(239,133,125,.5)" stroke-width="1"/>
+              <rect x="82" y="159" width="36" height="12" rx="4" fill="rgba(239,133,125,.15)"/>
+              <!-- 光沢 -->
+              <ellipse cx="80" cy="72" rx="18" ry="10" fill="rgba(255,255,255,.08)" transform="rotate(-30 80 72)"/>
+            </svg>
+          </div>
+
+          <div class="gp-tap-hint">TAP TO SPIN</div>
+          <button class="gp-btn" id="gpBtn" onclick="gpSpin()">🎯 抽選する</button>
+        </div>
+        <div class="home-right">
+          <div class="home-prompt">お客様の<span>気になること</span>から始めましょう</div>
+          <div class="concern-grid" id="concernGrid"></div>
+          <div class="explore-row" id="exploreRow"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-detail">
+      <div class="detail-layout">
+        <div class="detail-main" id="detailMain"></div>
+        <div class="detail-sidebar" id="detailSidebar"></div>
+      </div>
+    </div>
+
+    <div class="view" id="v-browse">
+      <div class="browse-wrap" id="browseWrap"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* ═══════════════════════════
+   CONTENT STORE
+   XLSXから読み込んだデータを格納
+═══════════════════════════ */
+let CONTENT = {
+  home: {
+    sub: '自動トイレ コンシェルジュ',
+    title1: '猫のトイレを、',
+    titleEm: '全自動',
+    title3: 'に。',
+    desc: '排泄後すぐにクリーニング開始。においも、砂の掃除も、健康管理も、mirutoがすべて担います。',
+    pills: ['⚙️ 全自動クリーニング','🌿 高性能脱臭','📱 アプリ健康管理','🔇 静音設計','😺 子猫〜大型猫対応'],
+    concerns: [
+      {id:'odor',  label:'においが気になる',     sub:'排泄後すぐに消臭してくれるの？',        img:''},
+      {id:'clean', label:'毎日の掃除が大変',     sub:'どのくらい手間が省けるか知りたい',      img:''},
+      {id:'health',label:'猫の健康が心配',       sub:'排泄の変化で体調をチェックできる？',    img:''},
+      {id:'new',   label:'猫が使ってくれるか不安', sub:'怖がったり嫌がったりしないか心配',    img:''},
+      {id:'cost',  label:'費用・維持費が気になる', sub:'本体以外にどのくらいかかるの？',      img:''},
+      {id:'multi', label:'多頭飼いでも使える？',  sub:'複数の猫でシェアできるか知りたい',    img:''},
+    ],
+    menus: [
+      {label:'📋 機能・仕様を見る', page:'features'},
+      {label:'💬 FAQ一覧',          page:'faq'},
+      {label:'🔧 使い方・設置',     page:'setup'},
+      {label:'🛒 購入・価格',       page:'purchase'},
+    ],
+  },
+  details: {
+    odor:  {badge:'においケア', title:'においが広がる前に密封します。',                              lead:'においの原因は、排泄物が空気に触れている時間です。mirutoはセンサーで退出を検知したその瞬間からクリーニングを開始し、においが広がる前にドロワーへ密封します。',         pointTitle:'mirutoが解決できること', faqTitle:'この疑問に関するQ&A'},
+    clean: {badge:'お掃除',   title:'ゴミ捨ては週1回だけ。毎日のスコップ作業から解放されます。', lead:'従来のトイレは毎日スコップで固まりを取り除く必要があります。mirutoはその作業をすべて自動化。週1回のゴミ捨てだけで清潔が保たれます。',                             pointTitle:'mirutoが解決できること', faqTitle:'この疑問に関するQ&A'},
+    health:{badge:'健康管理', title:'体重・排泄回数・尿量を毎回自動記録。',                        lead:'猫の泌尿器疾患や腎臓病は早期発見が大切です。mirutoは使用のたびに体重と排泄データを記録し、異常があればアプリでアラートを送信します。',                           pointTitle:'mirutoが解決できること', faqTitle:'この疑問に関するQ&A'},
+    new:   {badge:'慣らし方', title:'ほとんどの猫は2週間以内に使い始めます。',                    lead:'最初は自動クリーニングをオフにして普通のトイレとしてスタートできます。静音設計なので音で怖がるリスクも低いです。',                                                 pointTitle:'mirutoが解決できること', faqTitle:'この疑問に関するQ&A'},
+    cost:  {badge:'費用',     title:'月のランニングコストの目安は約1,500〜2,500円です。',           lead:'本体購入後にかかる費用は消耗品がメインです。猫砂は市販のものも使えるため、コストを抑えやすい設計です。',                                                           pointTitle:'mirutoが解決できること', faqTitle:'この疑問に関するQ&A'},
+    multi: {badge:'多頭飼い', title:'2匹までは1台でOK。3匹以上なら台数を増やすのがおすすめです。', lead:'複数の猫でシェアする場合、1台でも自動クリーニングにより清潔さは保たれます。猫2匹につき1台の設置をおすすめしています。',                                         pointTitle:'mirutoが解決できること', faqTitle:'この疑問に関するQ&A'},
+  },
+  points: {
+    odor:[{t:'排泄後すぐにクリーニング開始',d:'人間が気づく前に砂を撹拌・分離します。空気に触れる時間を最小限に抑えます。'},{t:'高性能脱臭フィルター搭載',d:'においの根本をカット。フィルター交換は月1回が目安です。'},{t:'使用済み砂はドロワーに密封保管',d:'ゴミ捨ては週1回だけでOK。においが外に漏れにくい設計です。'}],
+    clean:[{t:'毎回使用後に自動クリーニング',d:'スコップ不要。汚れた砂がドロワーに自動収納されます。'},{t:'1匹なら週1回ゴミ捨てるだけ',d:'旅行・外出の多い方にも安心。ドロワーは大容量設計です。'},{t:'パーツは取り外し可能、水洗いOK',d:'月1回ブラシ清掃するだけで清潔を保てます。'}],
+    health:[{t:'毎回の体重を1g単位で自動計測',d:'体重の急激な増減を見逃しません。月次グラフで推移を確認できます。'},{t:'排泄回数・尿量を自動記録',d:'トレンドで健康状態を把握。気になる変化があれば受診の判断材料になります。'},{t:'異常値アラート機能搭載',d:'体重減少・排泄回数の急変などをプッシュ通知でお知らせします。'}],
+    new:[{t:'まずは普通のトイレとして使い始められる',d:'自動クリーニングをオフにして慣らし期間を設けます。猫のペースに合わせてゆっくり移行できます。'},{t:'静音設計（運転音極小）',d:'クリーニング音が怖くて使わなくなるリスクが低いです。夜中でも気になりません。'},{t:'以前の砂を少量入れると認識が早まる',d:'においで安心感を与えることで、新しいトイレへの移行がスムーズになります。'}],
+    cost:[{t:'猫砂は市販品でも対応',d:'スーパーやドラッグストアで買える砂がそのまま使えます。'},{t:'フィルターは月1回、1枚約490円',d:'定期購入で割引になります。アプリが交換時期をお知らせします。'},{t:'本体保証は1年間',d:'自然故障・初期不良は無償対応。修理・交換サポートも充実しています。'}],
+    multi:[{t:'1〜2匹なら1台でご使用いただけます',d:'自動クリーニングにより、複数匹でも清潔さを維持できます。'},{t:'アプリで個体識別機能あり',d:'どの猫が何回使ったかを自動で把握。個別の健康管理が可能です。'},{t:'複数台まとめ購入の割引あり',d:'スタッフへご相談ください。設置サポートも行っています。'}],
+  },
+  faqs: {
+    odor:[{q:'本当ににおいがなくなりますか？',a:'完全にゼロにはなりませんが、従来のトイレと比べて大幅に改善されます。特に猫が使った直後に漂うにおいが気にならなくなったというお声を多くいただいています。'},{q:'フィルターはどのくらいで交換が必要ですか？',a:'月に1回が目安です。アプリが交換時期をお知らせします。フィルターの単価は1枚約490円です。'},{q:'猫砂の種類でにおいの効果は変わりますか？',a:'シリカゲル砂は脱臭効果が高くおすすめです。鉱物砂・おから砂も対応していますが、においケアの面ではシリカゲル砂が最も効果的です。'}],
+    clean:[{q:'市販の猫砂は使えますか？',a:'鉱物砂・シリカゲル砂・おから砂（粒径2mm以上）に対応しています。木質ペレット砂や紙製砂など細かすぎる砂はクリーニング機能に影響する場合があります。'},{q:'クリーニング中に猫が近づいたら？',a:'赤外線センサーが即座に回転を停止します。猫の安全を最優先に設計しています。'},{q:'砂の補充頻度は？',a:'1匹あたり月1〜2回程度の補充が目安です。砂残量が少なくなるとアプリで通知します。'}],
+    health:[{q:'複数の猫の個体を識別できますか？',a:'体重データと使用パターンをAIが解析し、自動で個体を識別します。最初の数日間の学習期間で精度が上がります。'},{q:'獣医師にデータを共有できますか？',a:'アプリからPDFレポートを出力し、共有できます。定期健診の際にデータをお見せいただくと、より的確な診断につながります。'},{q:'シニア猫にも使えますか？',a:'シニア猫こそ健康モニタリングが大切です。体調変化を早期に把握できるため、高齢の猫の飼い主様に特にご好評いただいています。'}],
+    new:[{q:'どのくらいで慣れますか？',a:'個体差はありますが、1〜2週間が目安です。最初の1週間は自動モードをオフにし、普通のトイレとして使わせてください。'},{q:'子猫でも使えますか？',a:'生後6ヶ月以上・体重0.5kg以上から対応しています。それ以下の子猫はセンサーが正確に動作しない場合があります。'},{q:'猫がトイレ自体を嫌がる場合は？',a:'ドームのような形が苦手な猫もいます。最初はふたを外して使い始める方法もあります。お気軽にスタッフへご相談ください。'}],
+    cost:[{q:'具体的なランニングコストを教えてください',a:'フィルター（月1枚）約490円＋猫砂（月1〜2袋）約600〜1,500円＝合計月約1,500〜2,500円が目安です。'},{q:'レンタルプランはありますか？',a:'はい、レンタルでのお試しが可能です。詳細な料金・条件はスタッフまたは公式サイトをご確認ください。'},{q:'修理が必要になったら？',a:'購入から1年間は無償保証（自然故障・初期不良対象）です。保証期間後も有償修理に対応しています。'}],
+    multi:[{q:'何匹まで1台で使えますか？',a:'衛生面を考慮すると1〜2匹での使用が理想的です。3匹以上の場合は2台以上の設置をおすすめしています。'},{q:'複数台を1つのアプリで管理できますか？',a:'はい、複数台を同一アプリで一元管理できます。各猫のデータも個別に確認できます。'},{q:'どの猫がどのトイレを使ったか分かりますか？',a:'体重データとAI解析により個体を自動識別します。最初の数日間の学習期間で精度が上がります。'}],
+    all:[
+      {cat:'cat',q:'子猫でも使えますか？',a:'生後6ヶ月以上・体重0.5kg以上から対応しています。慣らし期間中は自動モードをオフにしてご使用ください。'},
+      {cat:'cat',q:'シニア猫でも大丈夫ですか？',a:'健康モニタリング機能で体調変化を早期に把握でき、高齢の猫の飼い主様に特にご好評いただいています。'},
+      {cat:'cat',q:'複数の猫でシェアできますか？',a:'1〜2匹であれば1台でご使用いただけます。3匹以上の多頭飼いでは、猫2匹につき1台の設置をおすすめしています。'},
+      {cat:'clean',q:'どのくらいの頻度でお手入れが必要ですか？',a:'週1回のドロワー廃棄、月1回のフィルター交換・内部清掃が基本です。アプリがタイミングをお知らせします。'},
+      {cat:'clean',q:'市販の猫砂は使えますか？',a:'鉱物砂・シリカゲル砂・おから砂（粒径2mm以上）に対応しています。'},
+      {cat:'app',q:'アプリで何ができますか？',a:'使用回数・体重・排泄量の記録とグラフ確認、クリーニングの手動/自動切替、消耗品残量確認・購入、異常値アラートを利用できます。'},
+      {cat:'app',q:'Wi-Fiがない環境でも使えますか？',a:'本体のクリーニング機能はWi-Fiなしでも動作します。アプリ連携にはWi-Fi（2.4GHz帯）が必要です。5GHz帯には非対応です。'},
+      {cat:'trouble',q:'クリーニングが途中で止まります',a:'猫砂の量が少ない・対応外の砂を使用・本体が水平でない、などが主な原因です。アプリのエラー内容をご確認ください。'},
+      {cat:'trouble',q:'においが改善されません',a:'脱臭フィルターの交換時期が過ぎている可能性があります（目安：月1回）。フィルター交換後も改善しない場合はサポートへご相談ください。'},
+      {cat:'cost',q:'ランニングコストはいくらですか？',a:'フィルター（月1枚）約490円＋猫砂（月1〜2袋）約600〜1,500円で、合計月額1,500〜2,500円が目安です。'},
+      {cat:'cost',q:'保証はありますか？',a:'購入日から1年間の無償保証（自然故障・初期不良対象）。保証期間後も有償修理・部品交換に対応しています。'},
+    ],
+  },
+  features:[
+    {n:'01',ico:'⚙️',t:'全自動クリーニング',d:'猫が退出後すぐにドラムが回転。使用済みの砂をドロワーに自動分離・収納します。毎回の清潔が自動で保たれます。'},
+    {n:'02',ico:'🌿',t:'高性能脱臭システム',d:'においの根本をカットするフィルター搭載。排泄物のにおいが外に広がる前にシャットアウトします。'},
+    {n:'03',ico:'📱',t:'スマホアプリ連携',d:'体重・排泄回数・尿量を毎回自動記録。グラフで健康トレンドを把握し、異常はプッシュ通知でお知らせします。'},
+    {n:'04',ico:'🔇',t:'超静音設計',d:'クリーニング時も極めて静か。夜中でも猫が驚かない動作です。'},
+    {n:'05',ico:'🧊',t:'大容量ドロワー',d:'1匹あたり約7日分の使用済み砂を収納。旅行や出張など、長期不在でも安心です。'},
+    {n:'06',ico:'🛡️',t:'安全センサー',d:'クリーニング中に猫が近づくと赤外線センサーが即座に停止。猫の安全を守ります。'},
+  ],
+  specs:[
+    ['対応体重','0.5kg〜10kg（子猫〜大型猫）'],['本体サイズ','W46 × D46 × H52 cm'],
+    ['本体重量','約7.2kg'],['電源','AC100V（付属アダプター）'],
+    ['消費電力','動作時：最大25W ／ 待機時：3W以下'],
+    ['対応猫砂','鉱物砂・シリカゲル砂・おから砂（粒径2mm以上）'],
+    ['通信方式','Wi-Fi 2.4GHz / Bluetooth 5.0'],['アプリ対応','iOS 14以降 / Android 10以降'],
+    ['運転音','クリーニング時：約18dB以下'],['保証期間','本体1年間保証（消耗品除く）'],
+  ],
+  setup:{
+    steps:[
+      {n:'1',t:'設置場所を選ぶ',d:'平らで安定した床面に設置してください。電源コンセントから2m以内が目安です。直射日光・浴室近くは避けてください。',tip:'💡 以前のトイレの近くに置くと猫がスムーズに移行できます'},
+      {n:'2',t:'猫砂を入れる',d:'対応猫砂をMIN〜MAXラインに合わせて入れます。最初は猫が慣れ親しんだ砂を使うことをおすすめします。',tip:'💡 砂の量が少なすぎるとクリーニング性能が下がります'},
+      {n:'3',t:'電源を入れてアプリと接続',d:'電源プラグを差し込むと自動でキャリブレーションが始まります（約60秒）。完了後、専用アプリをダウンロードしてWi-Fi設定を行います。',tip:'💡 2.4GHz帯のWi-Fiが必要です（5GHz不可）'},
+      {n:'4',t:'猫を慣れさせる（1〜2週間）',d:'最初は自動クリーニングをオフにして、普通のトイレとして使わせてください。以前の砂を少量入れると認識が早まります。',tip:'💡 猫が慣れたら自動モードへ切り替えます'},
+      {n:'5',t:'定期的なお手入れ',d:'ドロワーは週1回廃棄、フィルターは月1回交換、内部は月1回ブラシ清掃が基本です。アプリがタイミングをお知らせします。',tip:'💡 消耗品の交換時期はアプリで自動通知します'},
+    ],
+    cautions:['生後6ヶ月未満・体重0.5kg未満の子猫への使用はセンサーが正しく反応しない場合があります。','猫以外（犬・ウサギ等）のご使用はサポート対象外です。','分解・改造は保証対象外になります。お手入れはマニュアルに従ってください。'],
+  },
+  purchase:{
+    name:'miruto 自動トイレ', price:'¥29,800', tax:'税込',
+    productImg:'',
+    desc:'本体・電源アダプター・スターターキット（猫砂1袋・フィルター2枚）が付属します。',
+    ctaTitle:'スタッフにお声がけください',
+    ctaSub:'実機デモをご覧いただけます。購入方法・まとめ買い割引についてはスタッフへ。',
+    ctaBtn:'📲 スタッフを呼ぶ',
+    cards:[
+      {ico:'📦',t:'セット内容',b:'本体 × 1<br>電源アダプター × 1<br>ドロワー（廃砂入れ） × 1<br>脱臭フィルター × 2<br>スターター猫砂（シリカゲル） × 1<br>取扱説明書・保証書'},
+      {ico:'🔄',t:'消耗品・ランニングコスト',b:'脱臭フィルター（月1回）：約490円<br>対応猫砂（月1〜2袋）：市販品使用可<br><br><strong>月額目安：約1,500〜2,500円</strong>'},
+      {ico:'🛡️',t:'保証・サポート',b:'本体1年間無償保証<br>（自然故障・初期不良対応）<br><br>購入後90日：<br>セットアップサポート無料'},
+      {ico:'🚚',t:'お届け・支払い',b:'通常2〜4営業日でお届け<br>送料無料（全国一律）<br><br>クレジットカード・コンビニ払い・Amazon Pay対応'},
+    ],
+  },
+  // メディア: {pageId: [{type, pos, src, caption}]}
+  media: {},
+  // ガラポン
+  garapon: {
+    title:    '🎰 ガラポン抽選',
+    sub:      'タップして今日の運試し！',
+    btnText:  '🎯 抽選する',
+    retryBtn: 'もう一度引く',
+    prizes: [
+      {grade:'1等', name:'miruto 自動トイレ 1ヶ月無料レンタル', prob:5,  msg:'🎊 おめでとうございます！1等です！', sub:'スタッフにこの画面をお見せください'},
+      {grade:'2等', name:'専用ねこ砂 プレゼント',               prob:15, msg:'🎉 当たり！2等です！',               sub:'スタッフにこの画面をお見せください'},
+      {grade:'3等', name:'消臭リキッド サンプルプレゼント',      prob:30, msg:'✨ 3等当選！',                       sub:'スタッフにこの画面をお見せください'},
+      {grade:'4等', name:'miruto 10%OFFクーポン',               prob:50, msg:'🌸 4等当選！',                       sub:'スタッフにこの画面をお見せください'},
+    ],
+  },
+};
+
+/* ═══════════════════════════
+   XLSX LOADER
+═══════════════════════════ */
+function s(v){ return (v===null||v===undefined)?'':String(v) }
+
+const LS_KEY = 'miruto_content_v1';
+
+/* LocalStorageにCONTENTを保存 */
+function saveToStorage(){
+  try{
+    localStorage.setItem(LS_KEY, JSON.stringify(CONTENT));
+  } catch(e){
+    console.warn('LocalStorage save failed:', e);
+  }
+}
+
+/* LocalStorageからCONTENTを復元 */
+function loadFromStorage(){
+  try{
+    const raw = localStorage.getItem(LS_KEY);
+    if(!raw) return false;
+    const saved = JSON.parse(raw);
+    // 各キーをマージ（既存構造を壊さないよう深マージ）
+    deepMerge(CONTENT, saved);
+    return true;
+  } catch(e){
+    console.warn('LocalStorage load failed:', e);
+    return false;
+  }
+}
+
+function deepMerge(target, source){
+  if(!source || typeof source !== 'object') return;
+  Object.keys(source).forEach(k => {
+    if(source[k] && typeof source[k] === 'object' && !Array.isArray(source[k])){
+      if(!target[k]) target[k] = {};
+      deepMerge(target[k], source[k]);
+    } else {
+      target[k] = source[k];
+    }
+  });
+}
+
+/* XLSXファイル読み込み（isUpdate=trueなら上書き保存して即反映） */
+function handleFile(e, isUpdate=false){
+  const file = e.target.files[0];
+  if(!file) return;
+  e.target.value = ''; // 同じファイルを再選択できるようにリセット
+  const reader = new FileReader();
+  reader.onload = ev => {
+    try{
+      const wb = XLSX.read(ev.target.result, {type:'array'});
+      window._lastWB = wb;
+      parseWorkbook(wb);
+      saveToStorage(); // ← LocalStorageに保存
+      if(isUpdate){
+        // ヘッダーから更新した場合：現在の画面をそのまま再描画
+        renderHome();
+        showToast('✅ コンテンツを更新しました');
+      } else {
+        document.getElementById('uploadPrompt').style.display='none';
+        startApp();
+      }
+    } catch(err){
+      alert('ファイルの読み込みに失敗しました。正しいXLSXファイルを選択してください。\n'+err);
+    }
+  };
+  reader.readAsArrayBuffer(file);
+}
+
+/* 埋め込み画像をBase64で取得 */
+function extractEmbeddedImages(wb, sheetName){
+  const results = [];
+  try{
+    // SheetJS内部のDrawing情報にアクセス
+    const wbRaw = wb.Sheets[sheetName];
+    // xl/drawings/ 配下のイメージを探す
+    const files = wb.Custprops || {};
+    // XLSX内部のバイナリからimages/を探索
+    if(wb.vbaraw) return results; // xlsm skip
+    const imgKeys = Object.keys(wb.Sheets).reduce((acc, sn)=>{
+      const ws = wb.Sheets[sn];
+      if(ws['!images']) acc.push(...ws['!images']);
+      return acc;
+    },[]);
+    const targetWs = wb.Sheets[sheetName];
+    const imgs = targetWs && targetWs['!images'] ? targetWs['!images'] : imgKeys;
+    imgs.forEach(img => {
+      if(img && img.data){
+        const mime = img.type || 'image/png';
+        const b64 = btoa(String.fromCharCode(...new Uint8Array(img.data)));
+        results.push(`data:${mime};base64,${b64}`);
+      }
+    });
+  } catch(e){ console.warn('image extract:', e); }
+  return results;
+}
+
+function parseWorkbook(wb){
+  const sheets = {};
+  wb.SheetNames.forEach(n => { sheets[n] = XLSX.utils.sheet_to_json(wb.Sheets[n],{header:1,defval:''}); });
+
+  // ① ホーム画面
+  const h = sheets['① ホーム画面'];
+  if(h){
+    h.slice(1).forEach(r => {
+      const sec=s(r[0]),val=s(r[1]),sub=s(r[2]);
+      if(sec.includes('サブタイトル'))         CONTENT.home.sub=val||CONTENT.home.sub;
+      if(sec.includes('1行目'))                CONTENT.home.title1=val||CONTENT.home.title1;
+      if(sec.includes('2行目'))                CONTENT.home.titleEm=val||CONTENT.home.titleEm;
+      if(sec.includes('3行目'))                CONTENT.home.title3=val||CONTENT.home.title3;
+      if(sec.includes('説明文'))               CONTENT.home.desc=val||CONTENT.home.desc;
+      if(sec.startsWith('タグ')&&sec.match(/タグ\d/)){
+        const idx=parseInt(sec.replace(/[^0-9]/g,''))-1;
+        if(idx>=0) CONTENT.home.pills[idx]=val;
+      }
+      if(sec.startsWith('お悩みカード')&&sec.match(/[①②③④⑤⑥]/)){
+        const map={'①':0,'②':1,'③':2,'④':3,'⑤':4,'⑥':5};
+        const m=sec.match(/[①②③④⑤⑥]/);
+        if(m){
+          const i=map[m[0]];
+          if(val) CONTENT.home.concerns[i].label=val;
+          if(sub) CONTENT.home.concerns[i].sub=sub;
+          const imgUrl=s(r[4]);
+          if(imgUrl) CONTENT.home.concerns[i].img=imgUrl;
+        }
+      }
+      if(sec.startsWith('メニュー')&&sec.match(/[①②③④]/)){
+        const map={'①':0,'②':1,'③':2,'④':3};
+        const m=sec.match(/[①②③④]/);
+        if(m&&val) CONTENT.home.menus[map[m[0]]].label=val;
+      }
+    });
+  }
+
+  // ② お悩み詳細
+  const d2 = sheets['② お悩み詳細'];
+  if(d2){
+    d2.slice(1).forEach(r => {
+      const id=s(r[0]),sec=s(r[1]),val=s(r[2]);
+      if(!CONTENT.details[id]||!val) return;
+      if(sec==='バッジ')        CONTENT.details[id].badge=val;
+      if(sec==='タイトル')      CONTENT.details[id].title=val;
+      if(sec==='リード文')      CONTENT.details[id].lead=val;
+      if(sec==='ポイントタイトル') CONTENT.details[id].pointTitle=val;
+      if(sec==='Q&Aタイトル')   CONTENT.details[id].faqTitle=val;
+    });
+  }
+
+  // ③ ポイント
+  const d3 = sheets['③ ポイント'];
+  if(d3){
+    const tmp={};
+    d3.slice(1).forEach(r => {
+      const id=s(r[0]),no=parseInt(s(r[1]))-1,t=s(r[2]),d=s(r[3]);
+      if(!id||isNaN(no)) return;
+      if(!tmp[id]) tmp[id]=[];
+      tmp[id][no]={t:t||'',d:d||''};
+    });
+    Object.keys(tmp).forEach(id => { if(CONTENT.points[id]) CONTENT.points[id]=tmp[id].filter(Boolean); });
+  }
+
+  // ④ FAQ
+  const d4 = sheets['④ FAQ'];
+  if(d4){
+    const tmpFaq={};
+    d4.slice(1).forEach(r => {
+      const id=s(r[0]),cat=s(r[1]),q=s(r[2]),a=s(r[3]);
+      if(!id||!q) return;
+      if(!tmpFaq[id]) tmpFaq[id]=[];
+      tmpFaq[id].push(id==='all'?{cat,q,a}:{q,a});
+    });
+    Object.keys(tmpFaq).forEach(id => { if(CONTENT.faqs[id]) CONTENT.faqs[id]=tmpFaq[id]; });
+  }
+
+  // ⑤ 機能・仕様
+  const d5 = sheets['⑤ 機能・仕様'];
+  if(d5){
+    const feats=[],specs=[];
+    let inSpec=false;
+    d5.slice(1).forEach(r => {
+      const sec=s(r[0]);
+      if(sec==='機能'){
+        const n=s(r[1]),ico=s(r[2]),t=s(r[3]),d=s(r[4]);
+        if(t) feats.push({n,ico,t,d});
+      }
+      if(s(r[3])&&!sec&&!s(r[0])){ inSpec=true; }
+      if(inSpec||sec===''){
+        const k=s(r[3]),v=s(r[4]);
+        if(k&&v) specs.push([k,v]);
+      }
+    });
+    // 製品仕様行を抽出（列D,E）
+    const specRows=d5.slice(1).filter(r=>!s(r[0])&&s(r[3])&&s(r[4]));
+    if(feats.length) CONTENT.features=feats;
+    if(specRows.length) CONTENT.specs=specRows.map(r=>[s(r[3]),s(r[4])]);
+  }
+
+  // ⑥ セットアップ
+  const d6 = sheets['⑥ セットアップ'];
+  if(d6){
+    const steps=[],cautions=[];
+    d6.slice(1).forEach(r => {
+      const n=s(r[0]),t=s(r[1]),d=s(r[2]),tip=s(r[3]);
+      if(n&&!isNaN(parseInt(n))&&t) steps.push({n,t,d,tip});
+      if(t.startsWith('注意')&&d) cautions.push(d);
+    });
+    if(steps.length) CONTENT.setup.steps=steps;
+    if(cautions.length) CONTENT.setup.cautions=cautions;
+  }
+
+  // ⑦ 購入・価格
+  const d7 = sheets['⑦ 購入・価格'];
+  if(d7){
+    const map={};
+    d7.slice(1).forEach(r => { const k=s(r[0]),v=s(r[1]); if(k&&v) map[k]=v; });
+    const nl2br=t=>t.replace(/\n/g,'<br>');
+    if(map['製品名'])          CONTENT.purchase.name=map['製品名'];
+    if(map['製品画像URL'])     CONTENT.purchase.productImg=map['製品画像URL']||'';
+    if(map['価格'])            CONTENT.purchase.price=map['価格'];
+    if(map['税表示'])          CONTENT.purchase.tax=map['税表示'];
+    if(map['製品説明'])        CONTENT.purchase.desc=map['製品説明'];
+    if(map['CTAタイトル'])     CONTENT.purchase.ctaTitle=map['CTAタイトル'];
+    if(map['CTAサブテキスト']) CONTENT.purchase.ctaSub=map['CTAサブテキスト'];
+    if(map['CTAボタン'])       CONTENT.purchase.ctaBtn=map['CTAボタン'];
+    const cards=[
+      {ico:'📦',t:map['セット内容タイトル']||'セット内容',      b:nl2br(map['セット内容本文']||'')},
+      {ico:'🔄',t:map['ランニングコストタイトル']||'消耗品・ランニングコスト',b:nl2br(map['ランニングコスト本文']||'')},
+      {ico:'🛡️',t:map['保証タイトル']||'保証・サポート',       b:nl2br(map['保証本文']||'')},
+      {ico:'🚚',t:map['配送タイトル']||'お届け・支払い',        b:nl2br(map['配送本文']||'')},
+    ];
+    CONTENT.purchase.cards=cards;
+  }
+
+  // ⑧ メディア
+  const d8 = sheets['⑧ メディア'];
+  if(d8){
+    // 通常テキスト行をパース（image / video）
+    d8.slice(1).forEach(r => {
+      const id=s(r[0]),type=s(r[1]).trim().toLowerCase(),
+            pos=s(r[2]).trim().toLowerCase(),
+            src=s(r[3]).trim(),cap=s(r[4]);
+      if(!id||!type||!pos||!src) return;
+      if(['odor','clean','health','new','cost','multi'].indexOf(id)<0) return;
+      if(!CONTENT.media[id]) CONTENT.media[id]=[];
+      if(type==='image'||type==='video'){
+        CONTENT.media[id].push({type,pos,src,caption:cap});
+      }
+    });
+    // 埋め込み画像（file）: XLSXのDrawing情報から取得を試みる
+    try{
+      const wbObj = window._lastWB; // handleFileで保存したworkbookオブジェクト
+      if(wbObj){
+        const sheetName = '⑧ メディア';
+        const imgList = extractEmbeddedImages(wbObj, sheetName);
+        // 対応するfile行と画像をマッチング
+        let fileRowIdx = 0;
+        d8.slice(1).forEach((r,ri) => {
+          const id=s(r[0]),type=s(r[1]).trim().toLowerCase(),
+                pos=s(r[2]).trim().toLowerCase(),cap=s(r[4]);
+          if(type==='file'&&id&&pos){
+            if(['odor','clean','health','new','cost','multi'].indexOf(id)>=0){
+              const img = imgList[fileRowIdx];
+              if(img){
+                if(!CONTENT.media[id]) CONTENT.media[id]=[];
+                CONTENT.media[id].push({type:'image',pos,src:img,caption:cap});
+              }
+              fileRowIdx++;
+            }
+          }
+        });
+      }
+    } catch(e){ console.warn('embedded image extract failed:', e); }
+  }
+
+  // ⑨ ガラポン
+  const d9 = sheets['⑨ ガラポン'];
+  if(d9){
+    const prizes = [];
+    d9.slice(1).forEach(r => {
+      const sec=s(r[0]), key=s(r[1]), val=s(r[2]);
+      // 基本設定
+      if(sec==='基本設定'){
+        if(key==='タイトル')       CONTENT.garapon.title    = val || CONTENT.garapon.title;
+        if(key==='サブテキスト')   CONTENT.garapon.sub      = val || CONTENT.garapon.sub;
+        if(key==='ボタンテキスト') CONTENT.garapon.btnText  = val || CONTENT.garapon.btnText;
+        if(key==='もう一度ボタン') CONTENT.garapon.retryBtn = val || CONTENT.garapon.retryBtn;
+      }
+      // 等級行（A列に「〇等」形式）
+      if(sec.match(/[1-9]等/)){
+        const prob = parseFloat(s(r[2])) || 0;
+        prizes.push({
+          grade: sec,
+          name:  s(r[1]),
+          prob:  prob,
+          msg:   s(r[3]),
+          sub:   s(r[4]),
+        });
+      }
+    });
+    if(prizes.length) CONTENT.garapon.prizes = prizes;
+  }
+}
+
+/* ═══════════════════════════
+   RENDER / NAV
+═══════════════════════════ */
+function startApp(){
+  document.getElementById('mainApp').style.display='flex';
+  renderHome();
+  document.getElementById('loadingScreen').classList.add('hidden');
+}
+
+function renderHome(){
+  // ガラポンUI初期化
+  const gp = CONTENT.garapon;
+  document.getElementById('gpTitle').textContent   = gp.title;
+  document.getElementById('gpSubText').textContent = gp.sub;
+  document.getElementById('gpBtn').textContent     = gp.btnText;
+  document.getElementById('gpRetryBtn').textContent = gp.retryBtn;
+
+  // concern cards
+  document.getElementById('concernGrid').innerHTML =
+    CONTENT.home.concerns.map(c=>`
+      <div class="concern-btn" onclick="showConcern('${c.id}')">
+        <div class="concern-label">${c.label}</div>
+        <div class="concern-sub">${c.sub}</div>
+        ${c.img ? `<img class="concern-img" src="${c.img}" alt="${c.label}" onerror="this.style.display='none'">` : ''}
+        <div class="concern-arrow">詳しく見る →</div>
+      </div>`).join('');
+  // explore row
+  document.getElementById('exploreRow').innerHTML =
+    CONTENT.home.menus.map(m=>`
+      <div class="explore-chip" onclick="showBrowse('${m.page}')">
+        <span class="explore-chip-icon">${m.label.match(/^\S+/)?.[0]||''}</span>
+        ${m.label.replace(/^\S+\s*/,'')}
+      </div>`).join('');
+}
+
+let currentView='home';
+function switchView(id){
+  document.querySelectorAll('.view').forEach(v=>v.classList.remove('active'));
+  document.getElementById('v-'+id).classList.add('active');
+  document.getElementById('v-'+id).scrollTop=0;
+  currentView=id;
+  document.getElementById('homeBtn').style.display=id==='home'?'none':'flex';
+}
+function goHome(){ switchView('home'); }
+
+/* ═══ GARAPON ═══ */
+let gpSpinning = false;
+
+const GP_GRADE_COLORS = {
+  '1等': {color:'#FFD700', emoji:'🥇'},
+  '2等': {color:'#C0C0C0', emoji:'🥈'},
+  '3等': {color:'#CD7F32', emoji:'🥉'},
+  '4等': {color:'#EF857D', emoji:'🌸'},
+};
+
+function gpDraw(){
+  const prizes = CONTENT.garapon.prizes;
+  const rand = Math.random() * 100;
+  let cumulative = 0;
+  for(const p of prizes){
+    cumulative += p.prob;
+    if(rand < cumulative) return p;
+  }
+  return null; // ハズレ
+}
+
+function gpSpin(){
+  if(gpSpinning) return;
+  gpSpinning = true;
+
+  const btn     = document.getElementById('gpBtn');
+  const machine = document.getElementById('gpMachine');
+  const balls   = document.getElementById('gpBallGroup');
+
+  btn.disabled = true;
+
+  // シェイクアニメ
+  machine.classList.add('shaking');
+  balls.style.animation = 'gpSpin .10s linear infinite';
+
+  // 抽選実行（1.2秒後）
+  setTimeout(()=>{
+    machine.classList.remove('shaking');
+    balls.style.animation = '';
+
+    const prize = gpDraw();
+    gpShowResult(prize);
+    gpSpinning = false;
+    btn.disabled = false;
+  }, 1200);
+}
+
+function gpShowResult(prize){
+  const result = document.getElementById('gpResult');
+  const badge  = document.getElementById('gpGradeBadge');
+  const label  = document.getElementById('gpGradeLabel');
+  const pname  = document.getElementById('gpPrizeName');
+  const msg    = document.getElementById('gpResultMsg');
+
+  if(!prize){
+    // ハズレ
+    badge.textContent = '😿';
+    label.textContent = 'ハズレ…';
+    label.style.color = 'rgba(255,255,255,.6)';
+    pname.textContent = 'またのご挑戦をお待ちしています！';
+    msg.textContent   = '';
+  } else {
+    const meta = GP_GRADE_COLORS[prize.grade] || {color:'var(--brand)', emoji:'🎊'};
+    badge.textContent  = meta.emoji;
+    label.textContent  = prize.grade;
+    label.style.color  = meta.color;
+    pname.textContent  = prize.name;
+    msg.textContent    = prize.sub || '';
+
+    // 1〜2等なら紙吹雪
+    if(prize.grade === '1等' || prize.grade === '2等'){
+      gpFireConfetti();
+    }
+  }
+
+  // メッセージを badge の上に表示
+  badge.previousElementSibling && (badge.previousElementSibling.textContent = prize ? prize.msg : 'またのご挑戦をお待ちしています！');
+
+  // メッセージ要素を追加（badge の前）
+  let msgTop = document.getElementById('gpMsgTop');
+  if(!msgTop){
+    msgTop = document.createElement('div');
+    msgTop.id = 'gpMsgTop';
+    msgTop.style.cssText = 'font-size:14px;font-weight:700;color:#fff;margin-bottom:12px;letter-spacing:.04em;font-family:\'Noto Sans JP\',sans-serif;';
+    badge.parentNode.insertBefore(msgTop, badge);
+  }
+  msgTop.textContent = prize ? (prize.msg || '') : 'またのご挑戦をお待ちしています！';
+
+  result.classList.add('show');
+}
+
+function gpReset(){
+  document.getElementById('gpResult').classList.remove('show');
+  document.getElementById('gpConfetti').innerHTML = '';
+  const msgTop = document.getElementById('gpMsgTop');
+  if(msgTop) msgTop.textContent = '';
+}
+
+function gpFireConfetti(){
+  const container = document.getElementById('gpConfetti');
+  container.innerHTML = '';
+  const colors = ['#EF857D','#F5A39C','#FFD700','#FF69B4','#87CEEB','#98FB98','#DDA0DD','#FFA07A'];
+  for(let i=0; i<40; i++){
+    const el = document.createElement('div');
+    el.className = 'confetti-piece';
+    el.style.cssText = [
+      `left:${Math.random()*100}%`,
+      `background:${colors[Math.floor(Math.random()*colors.length)]}`,
+      `width:${6+Math.random()*6}px`,
+      `height:${8+Math.random()*8}px`,
+      `border-radius:${Math.random()>0.5?'50%':'2px'}`,
+      `animation:confettiFall ${1.5+Math.random()*2}s ease ${Math.random()*0.6}s forwards`,
+      `transform:rotate(${Math.random()*360}deg)`,
+    ].join(';');
+    container.appendChild(el);
+  }
+}
+
+/* ═══ CONCERN DETAIL ═══ */
+const RELATED={odor:['clean','health'],clean:['odor','health'],health:['odor','new'],new:['clean','odor'],cost:['clean','multi'],multi:['health','cost']};
+
+/* メディアブロックHTMLを生成 */
+function renderMedia(id, pos){
+  const items = (CONTENT.media[id]||[]).filter(m=>m.pos===pos);
+  if(!items.length) return '';
+  return items.map(m=>{
+    let mediaHTML='';
+    if(m.type==='image'){
+      mediaHTML=`<img class="media-img" src="${m.src}" alt="${m.caption||''}" onerror="this.closest('.media-block').style.display='none'">`;
+    } else if(m.type==='video'){
+      const embedSrc = toEmbedUrl(m.src);
+      mediaHTML=`<div class="media-video-wrap"><iframe src="${embedSrc}" allowfullscreen loading="lazy"></iframe></div>`;
+    }
+    return `<div class="media-block">
+      ${mediaHTML}
+      ${m.caption?`<div class="media-block-caption">${m.caption}</div>`:''}
+    </div>`;
+  }).join('');
+}
+
+/* YouTube / Vimeo URLを埋め込みURLに変換 */
+function toEmbedUrl(url){
+  // YouTube
+  const ytMatch = url.match(/(?:youtube\.com\/watch\?v=|youtu\.be\/)([A-Za-z0-9_-]{11})/);
+  if(ytMatch) return `https://www.youtube.com/embed/${ytMatch[1]}?rel=0`;
+  // Vimeo
+  const vmMatch = url.match(/vimeo\.com\/(\d+)/);
+  if(vmMatch) return `https://player.vimeo.com/video/${vmMatch[1]}`;
+  // すでに埋め込みURL or その他
+  return url;
+}
+
+function showConcern(id){
+  const d=CONTENT.details[id];
+  const pts=CONTENT.points[id]||[];
+  const faqs=CONTENT.faqs[id]||[];
+
+  const ptHTML=pts.map(p=>`
+    <div class="point-item">
+      <div class="point-check">✓</div>
+      <div class="point-text"><strong>${p.t}</strong><br>${p.d}</div>
+    </div>`).join('');
+
+  const faqHTML=faqs.map((f,i)=>`
+    <div class="faq-mini" id="fm-${id}-${i}">
+      <div class="faq-mini-q" onclick="toggleFM('fm-${id}-${i}')">
+        <div class="faq-mini-qmark">Q</div>
+        <div class="faq-mini-qtext">${f.q}</div>
+        <div class="faq-mini-chev">⌃</div>
+      </div>
+      <div class="faq-mini-a"><div class="faq-mini-ainner">${f.a}</div></div>
+    </div>`).join('');
+
+  document.getElementById('detailMain').innerHTML=`
+    <div class="breadcrumb">
+      <span class="bc-home" onclick="goHome()">トップ</span>
+      <span class="bc-sep">›</span>
+      <span class="bc-current">${d.badge}</span>
+    </div>
+    <div class="ans-badge">🔍 ${d.badge}</div>
+    <h2 class="ans-title">${d.title}</h2>
+    <p class="ans-lead">${d.lead}</p>
+    ${renderMedia(id,'top')}
+    <div class="ans-section">
+      <div class="ans-section-title">${d.pointTitle||'mirutoが解決できること'}</div>
+      <div class="point-list">${ptHTML}</div>
+    </div>
+    ${renderMedia(id,'middle')}
+    <div class="ans-section">
+      <div class="ans-section-title">${d.faqTitle||'この疑問に関するQ&A'}</div>
+      <div class="faq-mini-list">${faqHTML}</div>
+    </div>
+    ${renderMedia(id,'bottom')}`;
+
+  const relHTML=(RELATED[id]||[]).map(rid=>{
+    const c=CONTENT.home.concerns.find(x=>x.id===rid);
+    return c?`<div class="related-chip" onclick="showConcern('${rid}')">
+      <span class="related-chip-text">${c.label}</span>
+      <span class="related-chip-arr">›</span></div>`:'';
+  }).join('');
+
+  document.getElementById('detailSidebar').innerHTML=`
+    <div class="sb-label">製品</div>
+    <div class="product-card">
+      <div class="product-visual">
+        ${CONTENT.purchase.productImg
+          ? `<img src="${CONTENT.purchase.productImg}" alt="${CONTENT.purchase.name}" style="width:100%;height:100%;object-fit:contain;border-radius:10px;" onerror="this.parentElement.innerHTML='🚽'">`
+          : '🚽'}
+      </div>
+      <div class="product-name">${CONTENT.purchase.name}</div>
+      <div class="product-price">${CONTENT.purchase.price}<span class="product-price-sub">${CONTENT.purchase.tax}</span></div>
+      <div class="product-note">本体・アダプター・スターターキット付属<br>保証期間1年間</div>
+    </div>
+    <div class="sb-label">主な仕様</div>
+    <div class="spec-mini">
+      ${CONTENT.specs.slice(0,4).map(s=>`<div class="spec-row"><span class="spec-key">${s[0]}</span><span class="spec-val">${s[1]}</span></div>`).join('')}
+    </div>
+    <button class="sb-btn sb-btn-primary" onclick="showBrowse('purchase')">🛒 購入・価格を見る</button>
+    <button class="sb-btn sb-btn-secondary" onclick="showBrowse('features')">📋 機能・仕様を詳しく</button>
+    <div class="sb-label">ほかの気になること</div>
+    <div class="related-list">${relHTML}</div>`;
+
+  switchView('detail');
+}
+
+/* ═══ BROWSE ═══ */
+function showBrowse(page){
+  const wrap=document.getElementById('browseWrap');
+  const builders={features:buildFeatures,faq:buildFAQ,setup:buildSetup,purchase:buildPurchase};
+  wrap.innerHTML=builders[page]();
+  switchView('browse');
+  if(page==='faq') renderFaqs('all');
+}
+
+function buildFeatures(){
+  return `
+    <div class="breadcrumb"><span class="bc-home" onclick="goHome()">トップ</span><span class="bc-sep">›</span><span class="bc-current">機能・仕様</span></div>
+    <h2 class="browse-title">機能・仕様</h2>
+    <p class="browse-lead">mirutoに搭載されている全機能と製品仕様の一覧です。</p>
+    <div class="feat-grid">
+      ${CONTENT.features.map(f=>`
+        <div class="feat-card">
+          <div class="feat-n">FEATURE ${f.n}</div>
+          <span class="feat-ico">${f.ico}</span>
+          <div class="feat-ttl">${f.t}</div>
+          <div class="feat-txt">${f.d}</div>
+        </div>`).join('')}
+    </div>
+    <table class="spec-table">
+      <thead><tr><th colspan="2">製品仕様</th></tr></thead>
+      <tbody>${CONTENT.specs.map(r=>`<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join('')}</tbody>
+    </table>`;
+}
+
+function buildFAQ(){
+  return `
+    <div class="breadcrumb"><span class="bc-home" onclick="goHome()">トップ</span><span class="bc-sep">›</span><span class="bc-current">よくある質問</span></div>
+    <h2 class="browse-title">よくある質問</h2>
+    <p class="browse-lead">お客様からよくいただく質問をまとめました。</p>
+    <div class="faq-cats">
+      <button class="fcat on" onclick="filterFaq('all',this)">すべて</button>
+      <button class="fcat" onclick="filterFaq('cat',this)">猫について</button>
+      <button class="fcat" onclick="filterFaq('clean',this)">お手入れ</button>
+      <button class="fcat" onclick="filterFaq('app',this)">アプリ・機能</button>
+      <button class="fcat" onclick="filterFaq('trouble',this)">トラブル</button>
+      <button class="fcat" onclick="filterFaq('cost',this)">費用・購入</button>
+    </div>
+    <div class="faq-all" id="faqAll"></div>`;
+}
+
+function renderFaqs(cat){
+  const list=(CONTENT.faqs.all||[]).filter(f=>cat==='all'||f.cat===cat);
+  document.getElementById('faqAll').innerHTML=list.map((f,i)=>`
+    <div class="faq-card" id="fc-${cat}-${i}">
+      <div class="faq-card-q" onclick="toggleFC('fc-${cat}-${i}')">
+        <div class="faq-qm">Q</div>
+        <div class="faq-qt">${f.q}</div>
+        <div class="faq-ch">⌃</div>
+      </div>
+      <div class="faq-card-a"><div class="faq-ai">${f.a}</div></div>
+    </div>`).join('');
+}
+
+function filterFaq(cat,btn){
+  document.querySelectorAll('.fcat').forEach(b=>b.classList.remove('on'));
+  btn.classList.add('on'); renderFaqs(cat);
+}
+
+function buildSetup(){
+  const stepsHTML=CONTENT.setup.steps.map(s=>`
+    <div class="setup-step">
+      <div class="setup-sn">${s.n}</div>
+      <div class="setup-sc">
+        <div class="setup-stitle">${s.t}</div>
+        <div class="setup-sdesc">${s.d}</div>
+        ${s.tip?`<div class="setup-stip">${s.tip}</div>`:''}
+      </div>
+    </div>`).join('');
+  const cautionsHTML=CONTENT.setup.cautions.map(c=>`<li>${c}</li>`).join('');
+  return `
+    <div class="breadcrumb"><span class="bc-home" onclick="goHome()">トップ</span><span class="bc-sep">›</span><span class="bc-current">使い方・設置</span></div>
+    <h2 class="browse-title">使い方・設置ガイド</h2>
+    <p class="browse-lead">mirutoを初めてお使いになる方向けの、設置から慣らしまでの全手順です。</p>
+    <div class="setup-steps">${stepsHTML}</div>
+    <div class="caution"><div class="caution-hd">⚠️ ご注意事項</div><ul>${cautionsHTML}</ul></div>`;
+}
+
+function buildPurchase(){
+  const p=CONTENT.purchase;
+  const cardsHTML=p.cards.map(c=>`
+    <div class="pcard">
+      <span class="pcard-ico">${c.ico}</span>
+      <div class="pcard-ttl">${c.t}</div>
+      <div class="pcard-body">${c.b}</div>
+    </div>`).join('');
+  return `
+    <div class="breadcrumb"><span class="bc-home" onclick="goHome()">トップ</span><span class="bc-sep">›</span><span class="bc-current">購入・お問い合わせ</span></div>
+    <h2 class="browse-title">購入・お問い合わせ</h2>
+    <p class="browse-lead">価格・セット内容・ランニングコストをご確認ください。</p>
+    <div class="purchase-hero">
+      <div class="ph-info">
+        <div class="ph-name">${p.name}</div>
+        <div class="ph-desc">${p.desc}</div>
+        <div class="ph-price"><span class="ph-yen">${p.price}</span><span class="ph-tax">${p.tax}</span></div>
+      </div>
+      <div class="ph-img">
+        ${p.productImg
+          ? `<img src="${p.productImg}" alt="${p.name}" style="width:100%;height:100%;object-fit:contain;border-radius:12px;" onerror="this.parentElement.innerHTML='🚽'">`
+          : '🚽'}
+      </div>
+    </div>
+    <div class="purchase-grid">${cardsHTML}</div>
+    <div class="purchase-cta">
+      <div>
+        <div class="cta-t">${p.ctaTitle}</div>
+        <div class="cta-s">${p.ctaSub}</div>
+      </div>
+      <button class="cta-b" onclick="alert('📲 スタッフがお伺いします！')">${p.ctaBtn}</button>
+    </div>`;
+}
+
+/* ═══ TOGGLES ═══ */
+function toggleFM(id){
+  const el=document.getElementById(id),a=el.querySelector('.faq-mini-a'),inner=el.querySelector('.faq-mini-ainner'),open=el.classList.contains('open');
+  document.querySelectorAll('.faq-mini.open').forEach(x=>{x.classList.remove('open');x.querySelector('.faq-mini-a').style.maxHeight='0';});
+  if(!open){el.classList.add('open');a.style.maxHeight=inner.scrollHeight+24+'px';}
+}
+function toggleFC(id){
+  const el=document.getElementById(id),a=el.querySelector('.faq-card-a'),inner=el.querySelector('.faq-ai'),open=el.classList.contains('open');
+  document.querySelectorAll('.faq-card.open').forEach(x=>{x.classList.remove('open');x.querySelector('.faq-card-a').style.maxHeight='0';});
+  if(!open){el.classList.add('open');a.style.maxHeight=inner.scrollHeight+24+'px';}
+}
+
+/* ═══ TOAST 通知 ═══ */
+function showToast(msg){
+  let t = document.getElementById('mirutoToast');
+  if(!t){
+    t = document.createElement('div');
+    t.id = 'mirutoToast';
+    t.style.cssText = [
+      'position:fixed','bottom:32px','left:50%','transform:translateX(-50%)',
+      'background:var(--ink)','color:#fff','font-size:13px','font-weight:500',
+      'padding:12px 24px','border-radius:24px','z-index:9999',
+      'box-shadow:0 4px 20px rgba(0,0,0,.25)','transition:opacity .3s',
+      'font-family:\'Noto Sans JP\',sans-serif','letter-spacing:.04em',
+      'pointer-events:none','white-space:nowrap'
+    ].join(';');
+    document.body.appendChild(t);
+  }
+  t.textContent = msg;
+  t.style.opacity = '1';
+  clearTimeout(t._timer);
+  t._timer = setTimeout(()=>{ t.style.opacity='0'; }, 2400);
+}
+
+/* ═══ INIT ═══ */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>{
+    const restored = loadFromStorage();
+    if(restored){
+      // 保存データあり → そのまま起動
+      document.getElementById('loadingScreen').classList.add('hidden');
+      document.getElementById('uploadPrompt').style.display = 'none';
+      startApp();
+      showToast('✅ 前回のコンテンツを自動復元しました');
+    } else {
+      // 初回 → アップロード画面を表示
+      document.getElementById('loadingScreen').classList.add('hidden');
+      document.getElementById('uploadPrompt').style.display = 'flex';
+    }
+  }, 800);
+});
+</script>
+</body>
+</html>
